@@ -1,8 +1,12 @@
 
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { auth } from '@/lib/firebase';
+import type { User } from 'firebase/auth';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
 
 interface AppContextType {
   likedItems: Set<number>;
@@ -12,15 +16,29 @@ interface AppContextType {
   removeFromCart: (diamondId: number) => void;
   isChatOpen: boolean;
   toggleChat: () => void;
+  user: User | null;
+  isLoadingAuth: boolean;
+  logout: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
+  const router = useRouter();
   const [likedItems, setLikedItems] = useState(new Set<number>());
   const [cartItems, setCartItems] = useState(new Set<number>());
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setIsLoadingAuth(false);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const toggleLike = (diamondId: number) => {
     setLikedItems(prevLiked => {
@@ -73,8 +91,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setIsChatOpen(prev => !prev);
   };
 
+  const logout = async () => {
+    try {
+      await signOut(auth);
+      toast({ title: "Logged Out", description: "You have been successfully logged out." });
+      router.push('/login');
+    } catch (error) {
+      toast({ variant: 'destructive', title: "Logout Failed", description: "An error occurred while logging out." });
+    }
+  };
+
   return (
-    <AppContext.Provider value={{ likedItems, toggleLike, cartItems, addToCart, removeFromCart, isChatOpen, toggleChat }}>
+    <AppContext.Provider value={{ likedItems, toggleLike, cartItems, addToCart, removeFromCart, isChatOpen, toggleChat, user, isLoadingAuth, logout }}>
       {children}
     </AppContext.Provider>
   );

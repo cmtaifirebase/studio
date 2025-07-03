@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -13,6 +14,8 @@ import { UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
+import { useAppContext } from '@/context/AppContext';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function RegisterPage() {
   const [name, setName] = useState('');
@@ -22,6 +25,13 @@ export default function RegisterPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [showConfigWarning, setShowConfigWarning] = useState(false);
+  const { user, isLoadingAuth } = useAppContext();
+
+  useEffect(() => {
+    if (!isLoadingAuth && user) {
+      router.push('/');
+    }
+  }, [user, isLoadingAuth, router]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,6 +75,37 @@ export default function RegisterPage() {
       setIsLoading(false);
     }
   };
+
+  if (isLoadingAuth || (!isLoadingAuth && user)) {
+    return (
+      <div className="flex items-center justify-center min-h-full bg-background py-12">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <Skeleton className="h-8 w-3/4 mx-auto" />
+            <Skeleton className="h-4 w-1/2 mx-auto" />
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-16" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-16" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+             <div className="space-y-2">
+              <Skeleton className="h-4 w-16" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          </CardContent>
+          <CardFooter className="flex flex-col gap-4">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center justify-center min-h-full bg-background py-12">
