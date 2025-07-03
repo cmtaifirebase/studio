@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Diamond, Search, PanelLeft, Globe, Heart, ShoppingCart, UserCircle, ChevronDown, UserPlus, LogIn } from 'lucide-react';
+import { Diamond, Search, PanelLeft, Globe, Heart, ShoppingCart, UserCircle, ChevronDown, UserPlus, LogIn, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -13,9 +13,38 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Badge } from '@/components/ui/badge';
 import { useAppContext } from '@/context/AppContext';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Header() {
   const { cartItems, toggleChat } = useAppContext();
+  const { toast } = useToast();
+
+  const handleShare = async () => {
+    const shareData = {
+      title: 'Rare Diamonds',
+      text: 'Discover the world\'s most exclusive diamond marketplace.',
+      url: window.location.href,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        toast({
+          title: 'Link Copied!',
+          description: 'The page URL has been copied to your clipboard.',
+        });
+      }
+    } catch (error) {
+      console.error('Error sharing:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Sharing Failed',
+        description: 'Could not share or copy the link.',
+      });
+    }
+  };
+
 
   return (
     <header className="bg-card border-b sticky top-0 z-50">
@@ -66,6 +95,9 @@ export default function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
 
+            <Button variant="ghost" size="icon" onClick={handleShare}>
+              <Share2 />
+            </Button>
             <Button variant="ghost" size="icon">
               <Heart />
             </Button>
