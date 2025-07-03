@@ -22,7 +22,7 @@ import {
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 import { diamonds } from '@/lib/data';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -124,7 +124,6 @@ export default function DiamondSearchPage() {
     setAdvancedFilters(defaultAdvancedFilters);
     setTempFilters(defaultAdvancedFilters);
     setIsFilterSheetOpen(false);
-    setSelectedItems(new Set());
   };
 
   const clearTempFilters = () => {
@@ -132,7 +131,7 @@ export default function DiamondSearchPage() {
   }
 
   const filteredDiamonds = useMemo(() => {
-    const results = diamonds.filter(diamond => {
+    return diamonds.filter(diamond => {
       const searchTermLower = searchTerm.toLowerCase();
       const matchesSearch = 
         diamond.stockId.toLowerCase().includes(searchTermLower) ||
@@ -158,9 +157,11 @@ export default function DiamondSearchPage() {
 
       return matchesSearch && matchesSimpleFilters && matchesAdvancedFilters;
     });
-    // When filters change, we should clear the selection
+  }, [searchTerm, simpleFilters, advancedFilters]);
+
+  // When filters change, we should clear the selection
+  useEffect(() => {
     setSelectedItems(new Set());
-    return results;
   }, [searchTerm, simpleFilters, advancedFilters]);
 
   const activeFilterCount = useMemo(() =>
