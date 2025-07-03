@@ -11,6 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { UserPlus } from 'lucide-react';
 import Link from 'next/link';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Terminal } from 'lucide-react';
 
 export default function RegisterPage() {
   const [name, setName] = useState('');
@@ -19,10 +21,12 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const [showConfigWarning, setShowConfigWarning] = useState(false);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setShowConfigWarning(false);
     try {
       await createUserWithEmailAndPassword(auth, email, password);
       toast({
@@ -42,15 +46,21 @@ export default function RegisterPage() {
         case 'auth/weak-password':
           description = 'Password is too weak. Please use at least 6 characters.';
           break;
+        case 'auth/api-key-not-valid':
+          setShowConfigWarning(true);
+          description = 'The API key is invalid. Please check your Firebase configuration.';
+          break;
         default:
           description = error.message || 'An unexpected error occurred during registration. Please check your Firebase configuration and try again.';
           break;
       }
-      toast({
-        variant: 'destructive',
-        title: 'Registration Failed',
-        description: description,
-      });
+      if (!showConfigWarning) {
+        toast({
+          variant: 'destructive',
+          title: 'Registration Failed',
+          description: description,
+        });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -65,6 +75,15 @@ export default function RegisterPage() {
             <CardDescription>Join our exclusive network of diamond buyers</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+             {showConfigWarning && (
+              <Alert variant="destructive">
+                <Terminal className="h-4 w-4" />
+                <AlertTitle>Configuration Error</AlertTitle>
+                <AlertDescription>
+                  Your Firebase API key is invalid. Please update the configuration in <strong>src/lib/firebase.ts</strong> with the correct values from your Firebase project settings.
+                </AlertDescription>
+              </Alert>
+            )}
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
               <Input
