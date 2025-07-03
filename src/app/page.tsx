@@ -21,10 +21,45 @@ import {
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 import { diamonds } from '@/lib/data';
+import { useState } from 'react';
 
 export default function DiamondSearchPage() {
   const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
   
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filters, setFilters] = useState({
+    hasPhotos: false,
+    hasVideos: false,
+    returnable: false,
+    myStockOnly: false,
+  });
+
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(event.target.value);
+  };
+
+  const toggleFilter = (filterName: keyof typeof filters) => {
+    setFilters(prevFilters => ({
+      ...prevFilters,
+      [filterName]: !prevFilters[filterName],
+    }));
+  };
+
+  const filteredDiamonds = diamonds.filter(diamond => {
+    const searchTermLower = searchTerm.toLowerCase();
+    const matchesSearch = 
+      diamond.stockId.toLowerCase().includes(searchTermLower) ||
+      diamond.igi.toLowerCase().includes(searchTermLower);
+
+    const matchesFilters =
+      (!filters.hasPhotos || !!diamond.image) &&
+      (!filters.hasVideos || diamond.hasVideo) &&
+      (!filters.returnable || diamond.isReturnable) &&
+      (!filters.myStockOnly || diamond.isMyStock);
+
+    return matchesSearch && matchesFilters;
+  });
+
   return (
     <div className="bg-background">
       <div className="container mx-auto py-6 px-4">
@@ -38,7 +73,7 @@ export default function DiamondSearchPage() {
             <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-6">
               <div>
                 <h1 className="text-2xl font-bold">Natural diamonds</h1>
-                <p className="text-muted-foreground">1,419,512 results</p>
+                <p className="text-muted-foreground">{filteredDiamonds.length.toLocaleString()} results</p>
               </div>
               <div className="flex items-center gap-2">
                 <Select defaultValue="recent">
@@ -60,17 +95,46 @@ export default function DiamondSearchPage() {
                 <Button variant="outline"><Filter className="mr-2" /> All filters</Button>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input placeholder="Enter cert. number, Stock ID..." className="pl-9 w-64" />
+                  <Input 
+                    placeholder="Enter cert. number, Stock ID..." 
+                    className="pl-9 w-64"
+                    value={searchTerm}
+                    onChange={handleSearchChange}
+                  />
                 </div>
-                <Button variant="outline" size="sm">Has photos</Button>
-                <Button variant="outline" size="sm">Has videos</Button>
-                <Button variant="outline" size="sm">Returnable</Button>
-                <Button variant="outline" size="sm">My stock only</Button>
+                <Button 
+                  variant={filters.hasPhotos ? 'secondary' : 'outline'} 
+                  size="sm"
+                  onClick={() => toggleFilter('hasPhotos')}
+                >
+                  Has photos
+                </Button>
+                <Button 
+                  variant={filters.hasVideos ? 'secondary' : 'outline'} 
+                  size="sm"
+                  onClick={() => toggleFilter('hasVideos')}
+                >
+                  Has videos
+                </Button>
+                <Button 
+                  variant={filters.returnable ? 'secondary' : 'outline'} 
+                  size="sm"
+                  onClick={() => toggleFilter('returnable')}
+                >
+                  Returnable
+                </Button>
+                <Button 
+                  variant={filters.myStockOnly ? 'secondary' : 'outline'} 
+                  size="sm"
+                  onClick={() => toggleFilter('myStockOnly')}
+                >
+                  My stock only
+                </Button>
             </div>
 
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-              {diamonds.map((diamond) => {
+              {filteredDiamonds.map((diamond) => {
                 const isLiked = likedItems.has(diamond.id);
                 const isInCart = cartItems.has(diamond.id);
                 
