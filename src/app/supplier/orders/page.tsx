@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -16,12 +17,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, FileText, Truck, CheckCircle } from 'lucide-react';
+import { MoreHorizontal, FileText, Truck, CheckCircle, XCircle } from 'lucide-react';
 
 const orders = [
-  { id: 'ORD-001', diamondId: 'D001', customer: 'John Doe', date: '2023-10-26', status: 'Pending', total: 12500 },
-  { id: 'ORD-002', diamondId: 'D003', customer: 'Jane Smith', date: '2023-10-25', status: 'Shipped', total: 7800 },
-  { id: 'ORD-003', diamondId: 'D002', customer: 'Peter Jones', date: '2023-10-24', status: 'Delivered', total: 28000 },
+  { id: 'ORD-001', productId: 'RNG-001', customer: 'John Doe', date: '2023-10-26', status: 'Pending', total: 12500 },
+  { id: 'ORD-002', productId: 'ER-002', customer: 'Jane Smith', date: '2023-10-25', status: 'Shipped', total: 7800 },
+  { id: 'ORD-003', productId: 'NKL-001', customer: 'Peter Jones', date: '2023-10-24', status: 'Delivered', total: 28000 },
+  { id: 'ORD-004', productId: 'RNG-001', customer: 'Sarah Miller', date: '2023-10-27', status: 'Canceled', total: 12500 },
 ];
 
 export default function OrdersPage() {
@@ -30,6 +32,7 @@ export default function OrdersPage() {
       case 'Pending': return 'default';
       case 'Shipped': return 'secondary';
       case 'Delivered': return 'outline';
+      case 'Canceled': return 'destructive';
       default: return 'default';
     }
   };
@@ -37,7 +40,7 @@ export default function OrdersPage() {
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
-        <h1 className="font-headline text-4xl">Order Management</h1>
+        <h1 className="text-3xl font-bold">Orders</h1>
       </div>
       
       <div className="border rounded-lg">
@@ -45,7 +48,7 @@ export default function OrdersPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Order ID</TableHead>
-              <TableHead>Diamond ID</TableHead>
+              <TableHead>Product ID</TableHead>
               <TableHead>Customer</TableHead>
               <TableHead>Date</TableHead>
               <TableHead>Status</TableHead>
@@ -57,9 +60,9 @@ export default function OrdersPage() {
             {orders.map((order) => (
               <TableRow key={order.id}>
                 <TableCell className="font-mono text-sm">{order.id}</TableCell>
-                <TableCell className="font-mono text-sm">{order.diamondId}</TableCell>
+                <TableCell className="font-mono text-sm">{order.productId}</TableCell>
                 <TableCell>{order.customer}</TableCell>
-                <TableCell>{order.date}</TableCell>
+                <TableCell>{new Date(order.date).toLocaleDateString()}</TableCell>
                 <TableCell>
                   <Badge variant={getStatusVariant(order.status) as any}>{order.status}</Badge>
                 </TableCell>
@@ -78,12 +81,16 @@ export default function OrdersPage() {
                         <span>Accept Order</span>
                       </DropdownMenuItem>
                       <DropdownMenuItem>
+                        <XCircle className="mr-2 h-4 w-4" />
+                         <span>Cancel Order</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem>
                         <FileText className="mr-2 h-4 w-4" />
-                        <span>Create Invoice</span>
+                        <span>View Invoice</span>
                       </DropdownMenuItem>
                       <DropdownMenuItem>
                         <Truck className="mr-2 h-4 w-4" />
-                        <span>Add Shipment Tracking</span>
+                        <span>Add Tracking</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
