@@ -43,7 +43,7 @@ export default function RegisterPage() {
           description = 'Password is too weak. Please use at least 6 characters.';
           break;
         default:
-          description = error.message || 'An unexpected error occurred during registration. Please try again.';
+          description = error.message || 'An unexpected error occurred during registration. Please check your Firebase configuration and try again.';
           break;
       }
       toast({
