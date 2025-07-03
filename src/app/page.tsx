@@ -54,20 +54,20 @@ export default function DiamondSearchPage() {
 
 
   const { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat, polishes, symmetries, fluorescences, certifications } = useMemo(() => {
-    const shapes = [...new Set(diamonds.map((d) => d.shape))];
-    const cuts = [...new Set(diamonds.map((d) => d.cut))];
-    const colors = [...new Set(diamonds.map((d) => d.color))];
-    const clarities = [...new Set(diamonds.map((d) => d.clarity))];
+    const shapes = ['Round', 'Princess', 'Cushion', 'Oval', 'Pear', 'Marquise', 'Emerald', 'Radiant', 'Heart', 'Asscher'];
+    const cuts = ['Excellent', 'Very Good', 'Good', 'Fair', 'Poor'];
+    const colors = ['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'];
+    const clarities = ['FL', 'IF', 'VVS1', 'VVS2', 'VS1', 'VS2', 'SI1', 'SI2', 'I1', 'I2', 'I3'];
     const prices = diamonds.map((d) => d.price);
     const minPrice = Math.floor(Math.min(...prices));
     const maxPrice = Math.ceil(Math.max(...prices));
     const carats = diamonds.map((d) => d.carat);
     const minCarat = Math.min(...carats);
     const maxCarat = Math.max(...carats);
-    const polishes = [...new Set(diamonds.map((d) => d.polish))];
-    const symmetries = [...new Set(diamonds.map((d) => d.symmetry))];
-    const fluorescences = [...new Set(diamonds.map((d) => d.fluorescence))];
-    const certifications = [...new Set(diamonds.map((d) => d.certification))];
+    const polishes = ['Excellent', 'Very Good', 'Good', 'Fair'];
+    const symmetries = ['Excellent', 'Very Good', 'Good', 'Fair'];
+    const fluorescences = ['None', 'Faint', 'Medium', 'Strong', 'Very Strong'];
+    const certifications = ['GIA', 'IGI', 'HRD', 'SGL'];
     return { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat, polishes, symmetries, fluorescences, certifications };
   }, []);
 
