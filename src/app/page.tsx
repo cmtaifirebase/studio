@@ -37,6 +37,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import B2BFeatures from '@/components/b2b-features';
 
 export default function DiamondSearchPage() {
   const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
@@ -196,358 +197,361 @@ export default function DiamondSearchPage() {
 
 
   return (
-    <div className="bg-background">
-      <div className="container mx-auto py-6 px-4">
-        <Tabs defaultValue="natural">
-          <TabsList className="bg-transparent p-0 border-b border-border rounded-none">
-            <TabsTrigger value="natural" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">Natural diamonds</TabsTrigger>
-            <TabsTrigger value="lab" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">Lab-grown diamonds</TabsTrigger>
-            <TabsTrigger value="gemstones" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">Gemstones <Badge variant="outline" className="ml-2">New!</Badge></TabsTrigger>
-          </TabsList>
-          <TabsContent value="natural" className="mt-6">
-            <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-6">
-              <div>
-                <h1 className="text-2xl font-bold">Natural diamonds</h1>
-                <p className="text-muted-foreground">{filteredDiamonds.length.toLocaleString()} results</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <Select defaultValue="recent">
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="recent">Sort: Recently added</SelectItem>
-                    <SelectItem value="price_asc">Price: Low to High</SelectItem>
-                    <SelectItem value="price_desc">Price: High to Low</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Button variant="ghost">Saved searches</Button>
-                <Button variant="ghost" onClick={() => setViewMode(prev => prev === 'grid' ? 'list' : 'grid')}>
-                  {viewMode === 'grid' ? <List className="mr-2 h-4 w-4" /> : <Grid className="mr-2 h-4 w-4" />}
-                  {viewMode === 'grid' ? 'List view' : 'Grid view'}
-                </Button>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 mb-6 p-4 border rounded-lg">
-                <Sheet>
-                  <SheetTrigger asChild>
-                    <Button variant="outline">
-                      <Filter className="mr-2" /> All filters
-                      {activeFilterCount > 0 && <Badge variant="secondary" className="ml-2 rounded-full px-2">{activeFilterCount}</Badge>}
-                    </Button>
-                  </SheetTrigger>
-                  <SheetContent className="flex flex-col">
-                    <SheetHeader>
-                      <SheetTitle>All Filters</SheetTitle>
-                      <SheetDescription>
-                        Your selections are applied in real-time.
-                      </SheetDescription>
-                    </SheetHeader>
-                    <Separator />
-                    <ScrollArea className="flex-grow my-4 pr-6">
-                      <Accordion type="multiple" defaultValue={['shape', 'price', 'carat', 'cut', 'color', 'clarity']} className="w-full">
-                        <AccordionItem value="shape">
-                          <AccordionTrigger>Shape</AccordionTrigger>
-                          <AccordionContent>
-                            <div className="grid grid-cols-3 gap-2">
-                              {shapes.map(s => (
-                                <Button key={s} variant={advancedFilters.shapes.has(s) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('shapes', s)}>{s}</Button>
-                              ))}
-                            </div>
-                          </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="price">
-                          <AccordionTrigger>Price</AccordionTrigger>
-                          <AccordionContent>
-                            <div className="flex justify-between text-sm mb-2">
-                              <span>${advancedFilters.price[0].toLocaleString()}</span>
-                              <span>${advancedFilters.price[1].toLocaleString()}</span>
-                            </div>
-                            <Slider min={minPrice} max={maxPrice} step={100} value={advancedFilters.price} onValueChange={value => handleAdvancedFilterChange('price', value as [number, number])} />
-                          </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="carat">
-                          <AccordionTrigger>Carat</AccordionTrigger>
-                          <AccordionContent>
-                            <div className="flex justify-between text-sm mb-2">
-                              <span>{advancedFilters.carat[0].toFixed(2)} ct</span>
-                              <span>{advancedFilters.carat[1].toFixed(2)} ct</span>
-                            </div>
-                            <Slider min={minCarat} max={maxCarat} step={0.01} value={advancedFilters.carat} onValueChange={value => handleAdvancedFilterChange('carat', value as [number, number])} />
-                          </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="cut">
-                          <AccordionTrigger>Cut</AccordionTrigger>
-                          <AccordionContent>
-                             <div className="grid grid-cols-3 gap-2">
-                              {cuts.map(c => (
-                                <Button key={c} variant={advancedFilters.cuts.has(c) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('cuts', c)}>{c}</Button>
-                              ))}
-                            </div>
-                          </AccordionContent>
-                        </AccordionItem>
-                         <AccordionItem value="color">
-                          <AccordionTrigger>Color</AccordionTrigger>
-                          <AccordionContent>
-                             <div className="grid grid-cols-4 gap-2">
-                              {colors.map(c => (
-                                <Button key={c} variant={advancedFilters.colors.has(c) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('colors', c)}>{c}</Button>
-                              ))}
-                            </div>
-                          </AccordionContent>
-                        </AccordionItem>
-                         <AccordionItem value="clarity">
-                          <AccordionTrigger>Clarity</AccordionTrigger>
-                          <AccordionContent>
-                             <div className="grid grid-cols-4 gap-2">
-                              {clarities.map(c => (
-                                <Button key={c} variant={advancedFilters.clarities.has(c) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('clarities', c)}>{c}</Button>
-                              ))}
-                            </div>
-                          </AccordionContent>
-                        </AccordionItem>
-                         <AccordionItem value="polish">
-                          <AccordionTrigger>Polish</AccordionTrigger>
-                          <AccordionContent>
-                             <div className="grid grid-cols-3 gap-2">
-                              {polishes.map(p => (
-                                <Button key={p} variant={advancedFilters.polishes.has(p) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('polishes', p)}>{p}</Button>
-                              ))}
-                            </div>
-                          </AccordionContent>
-                        </AccordionItem>
-                         <AccordionItem value="symmetry">
-                          <AccordionTrigger>Symmetry</AccordionTrigger>
-                          <AccordionContent>
-                             <div className="grid grid-cols-3 gap-2">
-                              {symmetries.map(s => (
-                                <Button key={s} variant={advancedFilters.symmetries.has(s) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('symmetries', s)}>{s}</Button>
-                              ))}
-                            </div>
-                          </AccordionContent>
-                        </AccordionItem>
-                         <AccordionItem value="fluorescence">
-                          <AccordionTrigger>Fluorescence</AccordionTrigger>
-                          <AccordionContent>
-                             <div className="grid grid-cols-3 gap-2">
-                              {fluorescences.map(f => (
-                                <Button key={f} variant={advancedFilters.fluorescences.has(f) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('fluorescences', f)}>{f}</Button>
-                              ))}
-                            </div>
-                          </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="certification">
-                          <AccordionTrigger>Certification</AccordionTrigger>
-                          <AccordionContent>
-                             <div className="grid grid-cols-3 gap-2">
-                              {certifications.map(c => (
-                                <Button key={c} variant={advancedFilters.certifications.has(c) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('certifications', c)}>{c}</Button>
-                              ))}
-                            </div>
-                          </AccordionContent>
-                        </AccordionItem>
-                      </Accordion>
-                    </ScrollArea>
-                  </SheetContent>
-                </Sheet>
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input 
-                    placeholder="Enter cert. number, Stock ID..." 
-                    className="pl-9 w-64"
-                    value={searchTerm}
-                    onChange={handleSearchChange}
-                  />
+    <>
+      <div className="bg-background">
+        <div className="container mx-auto py-6 px-4">
+          <Tabs defaultValue="natural">
+            <TabsList className="bg-transparent p-0 border-b border-border rounded-none">
+              <TabsTrigger value="natural" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">Natural diamonds</TabsTrigger>
+              <TabsTrigger value="lab" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">Lab-grown diamonds</TabsTrigger>
+              <TabsTrigger value="gemstones" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">Gemstones <Badge variant="outline" className="ml-2">New!</Badge></TabsTrigger>
+            </TabsList>
+            <TabsContent value="natural" className="mt-6">
+              <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-6">
+                <div>
+                  <h1 className="text-2xl font-bold">Natural diamonds</h1>
+                  <p className="text-muted-foreground">{filteredDiamonds.length.toLocaleString()} results</p>
                 </div>
-                <Button 
-                  variant={simpleFilters.hasPhotos ? 'secondary' : 'outline'} 
-                  size="sm"
-                  onClick={() => toggleSimpleFilter('hasPhotos')}
-                >
-                  Has photos
-                </Button>
-                <Button 
-                  variant={simpleFilters.hasVideos ? 'secondary' : 'outline'} 
-                  size="sm"
-                  onClick={() => toggleSimpleFilter('hasVideos')}
-                >
-                  Has videos
-                </Button>
-                <Button 
-                  variant={simpleFilters.returnable ? 'secondary' : 'outline'} 
-                  size="sm"
-                  onClick={() => toggleSimpleFilter('returnable')}
-                >
-                  Returnable
-                </Button>
-                <Button 
-                  variant={simpleFilters.myStockOnly ? 'secondary' : 'outline'} 
-                  size="sm"
-                  onClick={() => toggleSimpleFilter('myStockOnly')}
-                >
-                  My stock only
-                </Button>
-                 {activeFilterCount > 0 && <Button variant="ghost" size="sm" onClick={resetFilters}>Clear All Filters</Button>}
-            </div>
-
-
-            {viewMode === 'grid' ? (
-               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-                {filteredDiamonds.map((diamond) => {
-                  const isLiked = likedItems.has(diamond.id);
-                  const isInCart = cartItems.has(diamond.id);
-                  
-                  return (
-                  <Card key={diamond.id} className="overflow-hidden group flex flex-col text-sm">
-                    <div className="p-2 flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <Checkbox 
-                          id={`select-grid-${diamond.id}`}
-                          checked={selectedItems.has(diamond.id)}
-                          onCheckedChange={(checked) => handleSelectItem(diamond.id, !!checked)}
-                        />
-                        <label htmlFor={`select-grid-${diamond.id}`} className="font-medium">Select</label>
-                      </div>
-                      <div className="flex items-center gap-1 text-muted-foreground">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleLike(diamond.id)}>
-                          <Heart className={cn("w-4 h-4", isLiked && "fill-red-500 text-red-500")} />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8"><GitCompareArrows className="w-4 h-4" /></Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8"><Download className="w-4 h-4" /></Button>
-                      </div>
-                    </div>
-                    <CardContent className="p-0">
-                      <Image
-                        src={diamond.image}
-                        alt={diamond.shape}
-                        width={300}
-                        height={300}
-                        className="w-full object-cover aspect-square group-hover:scale-105 transition-transform duration-300"
-                        data-ai-hint={diamond.hint}
-                      />
-                    </CardContent>
-                    <div className="p-3 flex-grow flex flex-col">
-                      <div className="text-xs text-muted-foreground mb-2">
-                        <span>{diamond.certification} {diamond.igi}</span> • <span>Stock ID {diamond.stockId}</span>
-                      </div>
-                      <p className="font-bold mb-1">{`${diamond.shape} ${diamond.carat.toFixed(2)}ct ${diamond.color} ${diamond.clarity} ${diamond.cut}`}</p>
-                      <p className="text-muted-foreground text-xs mb-2">{diamond.measurements}</p>
-                      <p className="text-muted-foreground text-xs mb-3">{`Polish: ${diamond.polish}, Symmetry: ${diamond.symmetry}, Fluorescence: ${diamond.fluorescence}`}</p>
-                      <div className="flex flex-wrap gap-1 mb-3">
-                        {diamond.tags.map(tag => <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>)}
-                      </div>
-                      <div className="flex-grow"></div>
-                      <div className="text-xs text-muted-foreground mb-2">Express Delivery 1-2 business days</div>
-                      <div className="flex items-center gap-2 text-xs mb-3">
-                        <Checkbox id={`returnable-${diamond.id}`} />
-                        <label htmlFor={`returnable-${diamond.id}`}>Add returnable option</label>
-                      </div>
-                      <div className="flex items-baseline gap-2 mb-3">
-                         <div className="text-lg font-bold">${diamond.price.toLocaleString()}</div>
-                         <Badge className="bg-accent/20 text-accent hover:bg-accent/30">-{diamond.discount.toFixed(2)}%</Badge>
-                      </div>
-                      <Button 
-                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
-                        onClick={() => addToCart(diamond.id)}
-                        disabled={isInCart}
-                      >
-                        <ShoppingCart size={16} className="mr-2" />
-                        {isInCart ? 'Added to cart' : 'Add to cart'}
-                      </Button>
-                    </div>
-                  </Card>
-                )})}
+                <div className="flex items-center gap-2">
+                  <Select defaultValue="recent">
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="recent">Sort: Recently added</SelectItem>
+                      <SelectItem value="price_asc">Price: Low to High</SelectItem>
+                      <SelectItem value="price_desc">Price: High to Low</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button variant="ghost">Saved searches</Button>
+                  <Button variant="ghost" onClick={() => setViewMode(prev => prev === 'grid' ? 'list' : 'grid')}>
+                    {viewMode === 'grid' ? <List className="mr-2 h-4 w-4" /> : <Grid className="mr-2 h-4 w-4" />}
+                    {viewMode === 'grid' ? 'List view' : 'Grid view'}
+                  </Button>
+                </div>
               </div>
-            ) : (
-              <Card>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-[50px]">
-                        <Checkbox 
-                           checked={areAllSelected || (isIndeterminate ? 'indeterminate' : false)}
-                           onCheckedChange={handleSelectAll}
+
+              <div className="flex flex-wrap items-center gap-2 mb-6 p-4 border rounded-lg">
+                  <Sheet>
+                    <SheetTrigger asChild>
+                      <Button variant="outline">
+                        <Filter className="mr-2" /> All filters
+                        {activeFilterCount > 0 && <Badge variant="secondary" className="ml-2 rounded-full px-2">{activeFilterCount}</Badge>}
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent className="flex flex-col">
+                      <SheetHeader>
+                        <SheetTitle>All Filters</SheetTitle>
+                        <SheetDescription>
+                          Your selections are applied in real-time.
+                        </SheetDescription>
+                      </SheetHeader>
+                      <Separator />
+                      <ScrollArea className="flex-grow my-4 pr-6">
+                        <Accordion type="multiple" defaultValue={['shape', 'price', 'carat', 'cut', 'color', 'clarity']} className="w-full">
+                          <AccordionItem value="shape">
+                            <AccordionTrigger>Shape</AccordionTrigger>
+                            <AccordionContent>
+                              <div className="grid grid-cols-3 gap-2">
+                                {shapes.map(s => (
+                                  <Button key={s} variant={advancedFilters.shapes.has(s) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('shapes', s)}>{s}</Button>
+                                ))}
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                          <AccordionItem value="price">
+                            <AccordionTrigger>Price</AccordionTrigger>
+                            <AccordionContent>
+                              <div className="flex justify-between text-sm mb-2">
+                                <span>${advancedFilters.price[0].toLocaleString()}</span>
+                                <span>${advancedFilters.price[1].toLocaleString()}</span>
+                              </div>
+                              <Slider min={minPrice} max={maxPrice} step={100} value={advancedFilters.price} onValueChange={value => handleAdvancedFilterChange('price', value as [number, number])} />
+                            </AccordionContent>
+                          </AccordionItem>
+                          <AccordionItem value="carat">
+                            <AccordionTrigger>Carat</AccordionTrigger>
+                            <AccordionContent>
+                              <div className="flex justify-between text-sm mb-2">
+                                <span>{advancedFilters.carat[0].toFixed(2)} ct</span>
+                                <span>{advancedFilters.carat[1].toFixed(2)} ct</span>
+                              </div>
+                              <Slider min={minCarat} max={maxCarat} step={0.01} value={advancedFilters.carat} onValueChange={value => handleAdvancedFilterChange('carat', value as [number, number])} />
+                            </AccordionContent>
+                          </AccordionItem>
+                          <AccordionItem value="cut">
+                            <AccordionTrigger>Cut</AccordionTrigger>
+                            <AccordionContent>
+                               <div className="grid grid-cols-3 gap-2">
+                                {cuts.map(c => (
+                                  <Button key={c} variant={advancedFilters.cuts.has(c) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('cuts', c)}>{c}</Button>
+                                ))}
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                           <AccordionItem value="color">
+                            <AccordionTrigger>Color</AccordionTrigger>
+                            <AccordionContent>
+                               <div className="grid grid-cols-4 gap-2">
+                                {colors.map(c => (
+                                  <Button key={c} variant={advancedFilters.colors.has(c) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('colors', c)}>{c}</Button>
+                                ))}
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                           <AccordionItem value="clarity">
+                            <AccordionTrigger>Clarity</AccordionTrigger>
+                            <AccordionContent>
+                               <div className="grid grid-cols-4 gap-2">
+                                {clarities.map(c => (
+                                  <Button key={c} variant={advancedFilters.clarities.has(c) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('clarities', c)}>{c}</Button>
+                                ))}
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                           <AccordionItem value="polish">
+                            <AccordionTrigger>Polish</AccordionTrigger>
+                            <AccordionContent>
+                               <div className="grid grid-cols-3 gap-2">
+                                {polishes.map(p => (
+                                  <Button key={p} variant={advancedFilters.polishes.has(p) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('polishes', p)}>{p}</Button>
+                                ))}
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                           <AccordionItem value="symmetry">
+                            <AccordionTrigger>Symmetry</AccordionTrigger>
+                            <AccordionContent>
+                               <div className="grid grid-cols-3 gap-2">
+                                {symmetries.map(s => (
+                                  <Button key={s} variant={advancedFilters.symmetries.has(s) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('symmetries', s)}>{s}</Button>
+                                ))}
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                           <AccordionItem value="fluorescence">
+                            <AccordionTrigger>Fluorescence</AccordionTrigger>
+                            <AccordionContent>
+                               <div className="grid grid-cols-3 gap-2">
+                                {fluorescences.map(f => (
+                                  <Button key={f} variant={advancedFilters.fluorescences.has(f) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('fluorescences', f)}>{f}</Button>
+                                ))}
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                          <AccordionItem value="certification">
+                            <AccordionTrigger>Certification</AccordionTrigger>
+                            <AccordionContent>
+                               <div className="grid grid-cols-3 gap-2">
+                                {certifications.map(c => (
+                                  <Button key={c} variant={advancedFilters.certifications.has(c) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('certifications', c)}>{c}</Button>
+                                ))}
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                        </Accordion>
+                      </ScrollArea>
+                    </SheetContent>
+                  </Sheet>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                      placeholder="Enter cert. number, Stock ID..." 
+                      className="pl-9 w-64"
+                      value={searchTerm}
+                      onChange={handleSearchChange}
+                    />
+                  </div>
+                  <Button 
+                    variant={simpleFilters.hasPhotos ? 'secondary' : 'outline'} 
+                    size="sm"
+                    onClick={() => toggleSimpleFilter('hasPhotos')}
+                  >
+                    Has photos
+                  </Button>
+                  <Button 
+                    variant={simpleFilters.hasVideos ? 'secondary' : 'outline'} 
+                    size="sm"
+                    onClick={() => toggleSimpleFilter('hasVideos')}
+                  >
+                    Has videos
+                  </Button>
+                  <Button 
+                    variant={simpleFilters.returnable ? 'secondary' : 'outline'} 
+                    size="sm"
+                    onClick={() => toggleSimpleFilter('returnable')}
+                  >
+                    Returnable
+                  </Button>
+                  <Button 
+                    variant={simpleFilters.myStockOnly ? 'secondary' : 'outline'} 
+                    size="sm"
+                    onClick={() => toggleSimpleFilter('myStockOnly')}
+                  >
+                    My stock only
+                  </Button>
+                   {activeFilterCount > 0 && <Button variant="ghost" size="sm" onClick={resetFilters}>Clear All Filters</Button>}
+              </div>
+
+
+              {viewMode === 'grid' ? (
+                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                  {filteredDiamonds.map((diamond) => {
+                    const isLiked = likedItems.has(diamond.id);
+                    const isInCart = cartItems.has(diamond.id);
+                    
+                    return (
+                    <Card key={diamond.id} className="overflow-hidden group flex flex-col text-sm">
+                      <div className="p-2 flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                          <Checkbox 
+                            id={`select-grid-${diamond.id}`}
+                            checked={selectedItems.has(diamond.id)}
+                            onCheckedChange={(checked) => handleSelectItem(diamond.id, !!checked)}
+                          />
+                          <label htmlFor={`select-grid-${diamond.id}`} className="font-medium">Select</label>
+                        </div>
+                        <div className="flex items-center gap-1 text-muted-foreground">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleLike(diamond.id)}>
+                            <Heart className={cn("w-4 h-4", isLiked && "fill-red-500 text-red-500")} />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8"><GitCompareArrows className="w-4 h-4" /></Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8"><Download className="w-4 h-4" /></Button>
+                        </div>
+                      </div>
+                      <CardContent className="p-0">
+                        <Image
+                          src={diamond.image}
+                          alt={diamond.shape}
+                          width={300}
+                          height={300}
+                          className="w-full object-cover aspect-square group-hover:scale-105 transition-transform duration-300"
+                          data-ai-hint={diamond.hint}
                         />
-                      </TableHead>
-                      <TableHead>Image</TableHead>
-                      <TableHead>Description</TableHead>
-                      <TableHead>Cut</TableHead>
-                      <TableHead className="text-right">Carat</TableHead>
-                      <TableHead className="text-right">Price</TableHead>
-                      <TableHead className="text-center w-[200px]">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredDiamonds.map((diamond) => {
-                      const isLiked = likedItems.has(diamond.id);
-                      const isInCart = cartItems.has(diamond.id);
-                      return (
-                        <TableRow key={diamond.id}>
-                          <TableCell>
-                            <Checkbox 
-                              id={`select-list-${diamond.id}`}
-                              checked={selectedItems.has(diamond.id)}
-                              onCheckedChange={(checked) => handleSelectItem(diamond.id, !!checked)}
-                            />
-                          </TableCell>
-                          <TableCell>
-                            <Image
-                              src={diamond.image}
-                              alt={diamond.shape}
-                              width={50}
-                              height={50}
-                              className="rounded-md border"
-                              data-ai-hint={diamond.hint}
-                            />
-                          </TableCell>
-                          <TableCell>
-                            <div className="font-bold">{`${diamond.shape} ${diamond.color} ${diamond.clarity}`}</div>
-                            <div className="text-xs text-muted-foreground">Stock ID: {diamond.stockId}</div>
-                            <div className="text-xs text-muted-foreground">{diamond.certification}: {diamond.igi}</div>
-                          </TableCell>
-                          <TableCell>{diamond.cut}</TableCell>
-                          <TableCell className="text-right">{diamond.carat.toFixed(2)}</TableCell>
-                          <TableCell className="text-right font-bold">${diamond.price.toLocaleString()}</TableCell>
-                          <TableCell>
-                            <div className="flex items-center justify-center gap-1">
-                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleLike(diamond.id)}>
-                                <Heart className={cn("w-4 h-4", isLiked && "fill-red-500 text-red-500")} />
-                              </Button>
-                              <Button 
-                                size="sm"
-                                className="h-8"
-                                onClick={() => addToCart(diamond.id)}
-                                disabled={isInCart}
-                              >
-                                <ShoppingCart size={16} className="mr-2" />
-                                {isInCart ? 'Added' : 'Add'}
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </Card>
-            )}
-           
-            {filteredDiamonds.length === 0 && (
-              <Card className="text-center py-12">
-                <CardContent>
-                    <Search className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                    <h2 className="text-2xl font-semibold mb-2">No Diamonds Found</h2>
-                    <p className="text-muted-foreground mb-6">Try adjusting your filters to find what you're looking for.</p>
-                    <Button onClick={resetFilters}>Clear All Filters</Button>
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
-          <TabsContent value="lab">Lab-grown diamonds content goes here.</TabsContent>
-          <TabsContent value="gemstones">Gemstones content goes here.</TabsContent>
-        </Tabs>
+                      </CardContent>
+                      <div className="p-3 flex-grow flex flex-col">
+                        <div className="text-xs text-muted-foreground mb-2">
+                          <span>{diamond.certification} {diamond.igi}</span> • <span>Stock ID {diamond.stockId}</span>
+                        </div>
+                        <p className="font-bold mb-1">{`${diamond.shape} ${diamond.carat.toFixed(2)}ct ${diamond.color} ${diamond.clarity} ${diamond.cut}`}</p>
+                        <p className="text-muted-foreground text-xs mb-2">{diamond.measurements}</p>
+                        <p className="text-muted-foreground text-xs mb-3">{`Polish: ${diamond.polish}, Symmetry: ${diamond.symmetry}, Fluorescence: ${diamond.fluorescence}`}</p>
+                        <div className="flex flex-wrap gap-1 mb-3">
+                          {diamond.tags.map(tag => <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>)}
+                        </div>
+                        <div className="flex-grow"></div>
+                        <div className="text-xs text-muted-foreground mb-2">Express Delivery 1-2 business days</div>
+                        <div className="flex items-center gap-2 text-xs mb-3">
+                          <Checkbox id={`returnable-${diamond.id}`} />
+                          <label htmlFor={`returnable-${diamond.id}`}>Add returnable option</label>
+                        </div>
+                        <div className="flex items-baseline gap-2 mb-3">
+                           <div className="text-lg font-bold">${diamond.price.toLocaleString()}</div>
+                           <Badge className="bg-accent/20 text-accent hover:bg-accent/30">-{diamond.discount.toFixed(2)}%</Badge>
+                        </div>
+                        <Button 
+                          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+                          onClick={() => addToCart(diamond.id)}
+                          disabled={isInCart}
+                        >
+                          <ShoppingCart size={16} className="mr-2" />
+                          {isInCart ? 'Added to cart' : 'Add to cart'}
+                        </Button>
+                      </div>
+                    </Card>
+                  )})}
+                </div>
+              ) : (
+                <Card>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-[50px]">
+                          <Checkbox 
+                             checked={areAllSelected || (isIndeterminate ? 'indeterminate' : false)}
+                             onCheckedChange={handleSelectAll}
+                          />
+                        </TableHead>
+                        <TableHead>Image</TableHead>
+                        <TableHead>Description</TableHead>
+                        <TableHead>Cut</TableHead>
+                        <TableHead className="text-right">Carat</TableHead>
+                        <TableHead className="text-right">Price</TableHead>
+                        <TableHead className="text-center w-[200px]">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredDiamonds.map((diamond) => {
+                        const isLiked = likedItems.has(diamond.id);
+                        const isInCart = cartItems.has(diamond.id);
+                        return (
+                          <TableRow key={diamond.id}>
+                            <TableCell>
+                              <Checkbox 
+                                id={`select-list-${diamond.id}`}
+                                checked={selectedItems.has(diamond.id)}
+                                onCheckedChange={(checked) => handleSelectItem(diamond.id, !!checked)}
+                              />
+                            </TableCell>
+                            <TableCell>
+                              <Image
+                                src={diamond.image}
+                                alt={diamond.shape}
+                                width={50}
+                                height={50}
+                                className="rounded-md border"
+                                data-ai-hint={diamond.hint}
+                              />
+                            </TableCell>
+                            <TableCell>
+                              <div className="font-bold">{`${diamond.shape} ${diamond.color} ${diamond.clarity}`}</div>
+                              <div className="text-xs text-muted-foreground">Stock ID: {diamond.stockId}</div>
+                              <div className="text-xs text-muted-foreground">{diamond.certification}: {diamond.igi}</div>
+                            </TableCell>
+                            <TableCell>{diamond.cut}</TableCell>
+                            <TableCell className="text-right">{diamond.carat.toFixed(2)}</TableCell>
+                            <TableCell className="text-right font-bold">${diamond.price.toLocaleString()}</TableCell>
+                            <TableCell>
+                              <div className="flex items-center justify-center gap-1">
+                                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleLike(diamond.id)}>
+                                  <Heart className={cn("w-4 h-4", isLiked && "fill-red-500 text-red-500")} />
+                                </Button>
+                                <Button 
+                                  size="sm"
+                                  className="h-8"
+                                  onClick={() => addToCart(diamond.id)}
+                                  disabled={isInCart}
+                                >
+                                  <ShoppingCart size={16} className="mr-2" />
+                                  {isInCart ? 'Added' : 'Add'}
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </Card>
+              )}
+             
+              {filteredDiamonds.length === 0 && (
+                <Card className="text-center py-12">
+                  <CardContent>
+                      <Search className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                      <h2 className="text-2xl font-semibold mb-2">No Diamonds Found</h2>
+                      <p className="text-muted-foreground mb-6">Try adjusting your filters to find what you're looking for.</p>
+                      <Button onClick={resetFilters}>Clear All Filters</Button>
+                  </CardContent>
+                </Card>
+              )}
+            </TabsContent>
+            <TabsContent value="lab">Lab-grown diamonds content goes here.</TabsContent>
+            <TabsContent value="gemstones">Gemstones content goes here.</TabsContent>
+          </Tabs>
+        </div>
       </div>
-    </div>
+      <B2BFeatures />
+    </>
   );
 }
