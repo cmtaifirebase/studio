@@ -18,6 +18,34 @@ import { useAppContext } from '@/context/AppContext';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
 
+const solutions = [
+  {
+    title: 'B2B Sales Tool',
+    description: 'Sell more with powerful share & quote features',
+  },
+  {
+    title: 'B2B Web & Mobile Apps',
+    description: 'Easily manage & sell your wholesale goods to your network',
+  },
+  {
+    title: 'Advanced B2B Solutions',
+    description: 'Help customers sell your goods, integrate your CRM/ERP, and custom solutions',
+  },
+  {
+    title: 'Build Your Own Marketplace',
+    description: 'Showcase inventory from multiple suppliers to your network',
+  },
+  {
+    title: 'Jewelry Builder/Configurators',
+    description: 'Let customers customize & build their own Jewelry',
+  },
+  {
+    title: 'Auction Mobile Apps',
+    description: 'Run live auctions with advanced price controls',
+  },
+];
+
+
 export default function Header() {
   const { cartItems, toggleChat, user, isLoadingAuth, logout } = useAppContext();
   const { toast } = useToast();
@@ -71,6 +99,25 @@ export default function Header() {
           </div>
 
           <div className="hidden md:flex items-center gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost">
+                  Solutions
+                  <ChevronDown className="ml-1 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-80">
+                <DropdownMenuLabel>B2B - Wholesale</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {solutions.map((solution) => (
+                  <DropdownMenuItem key={solution.title} className="flex-col items-start gap-1 py-2 cursor-pointer">
+                    <div className="font-semibold">{solution.title}</div>
+                    <div className="text-xs text-muted-foreground whitespace-normal">{solution.description}</div>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost">
