@@ -27,19 +27,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Upload, Edit, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
+import { 
+  initialInventory, 
+  jewelryTypes, 
+  metalTypes, 
+  metalPurities, 
+  diamondShapes, 
+  certifications, 
+  occasions 
+} from '@/lib/inventoryData';
 
-const initialInventory = [
-  { id: 'RNG-001', jewelry_type: 'Ring', metal: '18K Gold', diamond_shape: 'Round', diamond_carat: 1.02, price: 12500, stock: 1, image: 'https://placehold.co/80x80.png' },
-  { id: 'NKL-001', jewelry_type: 'Necklace', metal: 'Platinum', diamond_shape: 'Princess', diamond_carat: 2.5, price: 28000, stock: 3, image: 'https://placehold.co/80x80.png' },
-  { id: 'ER-002', jewelry_type: 'Earring', metal: '14K Gold', diamond_shape: 'Cushion', diamond_carat: 0.9, price: 7800, stock: 5, image: 'https://placehold.co/80x80.png' },
-];
-
-const jewelryTypes = ["Ring", "Necklace", "Earring", "Bracelet", "Pendant", "Nosepin"];
-const metalTypes = ["Gold", "Platinum", "Silver"];
-const metalPurities = ["14K", "18K", "22K", "24K", "950 Platinum"];
-const diamondShapes = ["Round", "Princess", "Oval", "Cushion", "Pear", "Marquise"];
-const certifications = ["GIA", "IGI", "SGL", "None"];
-const occasions = ["Wedding", "Engagement", "Daily Wear", "Gift", "Festive"];
 
 export default function InventoryPage() {
   const { toast } = useToast();
@@ -86,6 +83,7 @@ export default function InventoryPage() {
       price: parseInt(newProduct.price, 10),
       stock: parseInt(newProduct.stock, 10),
       image: imageFile ? URL.createObjectURL(imageFile) : 'https://placehold.co/80x80.png',
+      hint: newProduct.jewelry_type.toLowerCase(),
     };
 
     setInventory(prev => [...prev, newItem]);
@@ -202,7 +200,7 @@ export default function InventoryPage() {
               <TableRow key={item.id}>
                 <TableCell className="font-mono text-sm">{item.id}</TableCell>
                 <TableCell>
-                  <Image src={item.image} alt={item.jewelry_type} width={40} height={40} className="rounded-md" data-ai-hint="jewelry" />
+                  <Image src={item.image} alt={item.jewelry_type} width={40} height={40} className="rounded-md" data-ai-hint={item.hint} />
                 </TableCell>
                 <TableCell>{item.jewelry_type}</TableCell>
                 <TableCell>{item.metal}</TableCell>
