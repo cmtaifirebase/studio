@@ -17,6 +17,7 @@ import {
   Download,
   ShoppingCart,
   Search,
+  Grid,
 } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
@@ -28,6 +29,14 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Separator } from '@/components/ui/separator';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 
 export default function DiamondSearchPage() {
   const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
@@ -39,6 +48,10 @@ export default function DiamondSearchPage() {
     returnable: false,
     myStockOnly: false,
   });
+
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [selectedItems, setSelectedItems] = useState(new Set<number>());
+
 
   const { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat } = useMemo(() => {
     const shapes = [...new Set(diamonds.map((d) => d.shape))];
@@ -103,6 +116,7 @@ export default function DiamondSearchPage() {
     setAdvancedFilters(defaultAdvancedFilters);
     setTempFilters(defaultAdvancedFilters);
     setIsFilterSheetOpen(false);
+    setSelectedItems(new Set());
   };
 
   const clearTempFilters = () => {
@@ -110,7 +124,7 @@ export default function DiamondSearchPage() {
   }
 
   const filteredDiamonds = useMemo(() => {
-    return diamonds.filter(diamond => {
+    const results = diamonds.filter(diamond => {
       const searchTermLower = searchTerm.toLowerCase();
       const matchesSearch = 
         diamond.stockId.toLowerCase().includes(searchTermLower) ||
@@ -132,6 +146,9 @@ export default function DiamondSearchPage() {
 
       return matchesSearch && matchesSimpleFilters && matchesAdvancedFilters;
     });
+    // When filters change, we should clear the selection
+    setSelectedItems(new Set());
+    return results;
   }, [searchTerm, simpleFilters, advancedFilters]);
 
   const activeFilterCount = useMemo(() =>
@@ -142,6 +159,29 @@ export default function DiamondSearchPage() {
     (advancedFilters.price[0] !== minPrice || advancedFilters.price[1] !== maxPrice ? 1 : 0) +
     (advancedFilters.carat[0] !== minCarat || advancedFilters.carat[1] !== maxCarat ? 1 : 0)
   , [advancedFilters, minPrice, maxPrice, minCarat, maxCarat]);
+
+  const handleSelectAll = (checked: boolean | 'indeterminate') => {
+    if (checked === true) {
+      setSelectedItems(new Set(filteredDiamonds.map(d => d.id)));
+    } else {
+      setSelectedItems(new Set());
+    }
+  };
+
+  const handleSelectItem = (id: number, checked: boolean) => {
+    setSelectedItems(prev => {
+      const newSet = new Set(prev);
+      if (checked) {
+        newSet.add(id);
+      } else {
+        newSet.delete(id);
+      }
+      return newSet;
+    });
+  };
+
+  const areAllSelected = filteredDiamonds.length > 0 && selectedItems.size === filteredDiamonds.length;
+  const isIndeterminate = selectedItems.size > 0 && selectedItems.size < filteredDiamonds.length;
 
 
   return (
@@ -171,7 +211,10 @@ export default function DiamondSearchPage() {
                   </SelectContent>
                 </Select>
                 <Button variant="ghost">Saved searches</Button>
-                <Button variant="ghost"><List className="mr-2" /> List view</Button>
+                <Button variant="ghost" onClick={() => setViewMode(prev => prev === 'grid' ? 'list' : 'grid')}>
+                  {viewMode === 'grid' ? <List className="mr-2 h-4 w-4" /> : <Grid className="mr-2 h-4 w-4" />}
+                  {viewMode === 'grid' ? 'List view' : 'Grid view'}
+                </Button>
               </div>
             </div>
 
@@ -305,68 +348,147 @@ export default function DiamondSearchPage() {
             </div>
 
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-              {filteredDiamonds.map((diamond) => {
-                const isLiked = likedItems.has(diamond.id);
-                const isInCart = cartItems.has(diamond.id);
-                
-                return (
-                <Card key={diamond.id} className="overflow-hidden group flex flex-col text-sm">
-                  <div className="p-2 flex justify-between items-center">
-                    <div className="flex items-center gap-2">
-                      <Checkbox id={`select-${diamond.id}`} />
-                      <label htmlFor={`select-${diamond.id}`} className="font-medium">Select</label>
+            {viewMode === 'grid' ? (
+               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                {filteredDiamonds.map((diamond) => {
+                  const isLiked = likedItems.has(diamond.id);
+                  const isInCart = cartItems.has(diamond.id);
+                  
+                  return (
+                  <Card key={diamond.id} className="overflow-hidden group flex flex-col text-sm">
+                    <div className="p-2 flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <Checkbox 
+                          id={`select-grid-${diamond.id}`}
+                          checked={selectedItems.has(diamond.id)}
+                          onCheckedChange={(checked) => handleSelectItem(diamond.id, !!checked)}
+                        />
+                        <label htmlFor={`select-grid-${diamond.id}`} className="font-medium">Select</label>
+                      </div>
+                      <div className="flex items-center gap-1 text-muted-foreground">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleLike(diamond.id)}>
+                          <Heart className={cn("w-4 h-4", isLiked && "fill-red-500 text-red-500")} />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8"><GitCompareArrows className="w-4 h-4" /></Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8"><Download className="w-4 h-4" /></Button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1 text-muted-foreground">
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleLike(diamond.id)}>
-                        <Heart className={cn("w-4 h-4", isLiked && "fill-red-500 text-red-500")} />
+                    <CardContent className="p-0">
+                      <Image
+                        src={diamond.image}
+                        alt={diamond.shape}
+                        width={300}
+                        height={300}
+                        className="w-full object-cover aspect-square group-hover:scale-105 transition-transform duration-300"
+                        data-ai-hint={diamond.hint}
+                      />
+                    </CardContent>
+                    <div className="p-3 flex-grow flex flex-col">
+                      <div className="text-xs text-muted-foreground mb-2">
+                        <span>IGI {diamond.igi}</span> • <span>Stock ID {diamond.stockId}</span>
+                      </div>
+                      <p className="font-bold mb-1">{`${diamond.shape} ${diamond.carat.toFixed(2)}ct ${diamond.color} ${diamond.clarity} ${diamond.cut}`}</p>
+                      <p className="text-muted-foreground text-xs mb-2">{diamond.measurements}</p>
+                      <p className="text-muted-foreground text-xs mb-3">{diamond.details}</p>
+                      <div className="flex flex-wrap gap-1 mb-3">
+                        {diamond.tags.map(tag => <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>)}
+                      </div>
+                      <div className="flex-grow"></div>
+                      <div className="text-xs text-muted-foreground mb-2">Express Delivery 1-2 business days</div>
+                      <div className="flex items-center gap-2 text-xs mb-3">
+                        <Checkbox id={`returnable-${diamond.id}`} />
+                        <label htmlFor={`returnable-${diamond.id}`}>Add returnable option</label>
+                      </div>
+                      <div className="flex items-baseline gap-2 mb-3">
+                         <div className="text-lg font-bold">${diamond.price.toLocaleString()}</div>
+                         <Badge className="bg-accent/20 text-accent hover:bg-accent/30">-{diamond.discount.toFixed(2)}%</Badge>
+                      </div>
+                      <Button 
+                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+                        onClick={() => addToCart(diamond.id)}
+                        disabled={isInCart}
+                      >
+                        <ShoppingCart size={16} className="mr-2" />
+                        {isInCart ? 'Added to cart' : 'Add to cart'}
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8"><GitCompareArrows className="w-4 h-4" /></Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8"><Download className="w-4 h-4" /></Button>
                     </div>
-                  </div>
-                  <CardContent className="p-0">
-                    <Image
-                      src={diamond.image}
-                      alt={diamond.shape}
-                      width={300}
-                      height={300}
-                      className="w-full object-cover aspect-square group-hover:scale-105 transition-transform duration-300"
-                      data-ai-hint={diamond.hint}
-                    />
-                  </CardContent>
-                  <div className="p-3 flex-grow flex flex-col">
-                    <div className="text-xs text-muted-foreground mb-2">
-                      <span>IGI {diamond.igi}</span> • <span>Stock ID {diamond.stockId}</span>
-                    </div>
-                    <p className="font-bold mb-1">{`${diamond.shape} ${diamond.carat.toFixed(2)}ct ${diamond.color} ${diamond.clarity} ${diamond.cut}`}</p>
-                    <p className="text-muted-foreground text-xs mb-2">{diamond.measurements}</p>
-                    <p className="text-muted-foreground text-xs mb-3">{diamond.details}</p>
-                    <div className="flex flex-wrap gap-1 mb-3">
-                      {diamond.tags.map(tag => <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>)}
-                    </div>
-                    <div className="flex-grow"></div>
-                    <div className="text-xs text-muted-foreground mb-2">Express Delivery 1-2 business days</div>
-                    <div className="flex items-center gap-2 text-xs mb-3">
-                      <Checkbox id={`returnable-${diamond.id}`} />
-                      <label htmlFor={`returnable-${diamond.id}`}>Add returnable option</label>
-                    </div>
-                    <div className="flex items-baseline gap-2 mb-3">
-                       <div className="text-lg font-bold">${diamond.price.toLocaleString()}</div>
-                       <Badge className="bg-accent/20 text-accent hover:bg-accent/30">-{diamond.discount.toFixed(2)}%</Badge>
-                    </div>
-                    <Button 
-                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
-                      onClick={() => addToCart(diamond.id)}
-                      disabled={isInCart}
-                    >
-                      <ShoppingCart size={16} className="mr-2" />
-                      {isInCart ? 'Added to cart' : 'Add to cart'}
-                    </Button>
-                  </div>
-                </Card>
-              )})}
-            </div>
+                  </Card>
+                )})}
+              </div>
+            ) : (
+              <Card>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[50px]">
+                        <Checkbox 
+                           checked={areAllSelected || (isIndeterminate ? 'indeterminate' : false)}
+                           onCheckedChange={handleSelectAll}
+                        />
+                      </TableHead>
+                      <TableHead>Image</TableHead>
+                      <TableHead>Description</TableHead>
+                      <TableHead>Cut</TableHead>
+                      <TableHead className="text-right">Carat</TableHead>
+                      <TableHead className="text-right">Price</TableHead>
+                      <TableHead className="text-center w-[200px]">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredDiamonds.map((diamond) => {
+                      const isLiked = likedItems.has(diamond.id);
+                      const isInCart = cartItems.has(diamond.id);
+                      return (
+                        <TableRow key={diamond.id}>
+                          <TableCell>
+                            <Checkbox 
+                              id={`select-list-${diamond.id}`}
+                              checked={selectedItems.has(diamond.id)}
+                              onCheckedChange={(checked) => handleSelectItem(diamond.id, !!checked)}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Image
+                              src={diamond.image}
+                              alt={diamond.shape}
+                              width={50}
+                              height={50}
+                              className="rounded-md border"
+                              data-ai-hint={diamond.hint}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <div className="font-bold">{`${diamond.shape} ${diamond.color} ${diamond.clarity}`}</div>
+                            <div className="text-xs text-muted-foreground">Stock ID: {diamond.stockId}</div>
+                            <div className="text-xs text-muted-foreground">IGI: {diamond.igi}</div>
+                          </TableCell>
+                          <TableCell>{diamond.cut}</TableCell>
+                          <TableCell className="text-right">{diamond.carat.toFixed(2)}</TableCell>
+                          <TableCell className="text-right font-bold">${diamond.price.toLocaleString()}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center justify-center gap-1">
+                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleLike(diamond.id)}>
+                                <Heart className={cn("w-4 h-4", isLiked && "fill-red-500 text-red-500")} />
+                              </Button>
+                              <Button 
+                                size="sm"
+                                className="h-8"
+                                onClick={() => addToCart(diamond.id)}
+                                disabled={isInCart}
+                              >
+                                <ShoppingCart size={16} className="mr-2" />
+                                {isInCart ? 'Added' : 'Add'}
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </Card>
+            )}
+           
             {filteredDiamonds.length === 0 && (
               <Card className="text-center py-12">
                 <CardContent>
