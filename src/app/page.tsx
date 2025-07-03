@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -17,9 +16,8 @@ import {
   Download,
   ShoppingCart,
   Search,
-  ChevronDown
 } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
 const diamonds = [
@@ -32,43 +30,7 @@ const diamonds = [
 ];
 
 export default function DiamondSearchPage() {
-  const { toast } = useToast();
-  const [likedItems, setLikedItems] = useState(new Set<number>());
-  const [cartItems, setCartItems] = useState(new Set<number>());
-
-  const handleToggleLike = (diamondId: number) => {
-    setLikedItems(prevLiked => {
-      const newLiked = new Set(prevLiked);
-      if (newLiked.has(diamondId)) {
-        newLiked.delete(diamondId);
-        toast({ title: "Removed from liked items." });
-      } else {
-        newLiked.add(diamondId);
-        toast({ title: "Added to liked items!" });
-      }
-      return newLiked;
-    });
-  };
-
-  const handleAddToCart = (diamondId: number) => {
-    if (cartItems.has(diamondId)) {
-      toast({
-        variant: "default",
-        title: "Already in Cart",
-        description: "This diamond is already in your shopping cart.",
-      });
-      return;
-    }
-    setCartItems(prevCart => {
-      const newCart = new Set(prevCart);
-      newCart.add(diamondId);
-      toast({
-        title: "Added to Cart!",
-        description: "The diamond has been added to your cart.",
-      });
-      return newCart;
-    });
-  };
+  const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
   
   return (
     <div className="bg-background">
@@ -127,7 +89,7 @@ export default function DiamondSearchPage() {
                       <label htmlFor={`select-${diamond.id}`} className="font-medium">Select</label>
                     </div>
                     <div className="flex items-center gap-1 text-muted-foreground">
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleToggleLike(diamond.id)}>
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleLike(diamond.id)}>
                         <Heart className={cn("w-4 h-4", isLiked && "fill-red-500 text-red-500")} />
                       </Button>
                       <Button variant="ghost" size="icon" className="h-8 w-8"><GitCompareArrows className="w-4 h-4" /></Button>
@@ -166,7 +128,7 @@ export default function DiamondSearchPage() {
                     </div>
                     <Button 
                       className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
-                      onClick={() => handleAddToCart(diamond.id)}
+                      onClick={() => addToCart(diamond.id)}
                       disabled={isInCart}
                     >
                       <ShoppingCart size={16} className="mr-2" />

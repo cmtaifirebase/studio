@@ -12,8 +12,11 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from '@/components/ui/badge';
+import { useAppContext } from '@/context/AppContext';
 
 export default function Header() {
+  const { cartItems, toggleChat } = useAppContext();
+
   return (
     <header className="bg-card border-b sticky top-0 z-50">
       <div className="container mx-auto px-4">
@@ -68,7 +71,9 @@ export default function Header() {
             </Button>
             <Button variant="ghost" size="icon" className="relative">
               <ShoppingCart />
-              <Badge className="absolute -top-1 -right-1 px-1.5 py-0.5 h-auto leading-none">3</Badge>
+              {cartItems.size > 0 && (
+                <Badge className="absolute -top-1 -right-1 px-1.5 py-0.5 h-auto leading-none">{cartItems.size}</Badge>
+              )}
             </Button>
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -102,7 +107,7 @@ export default function Header() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button>Live chat</Button>
+            <Button onClick={toggleChat}>Live chat</Button>
           </div>
         </div>
       </div>
