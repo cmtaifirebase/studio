@@ -19,6 +19,8 @@ import {
   Search,
   ChevronDown
 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 const diamonds = [
   { id: 1, igi: '587305301', stockId: '1259-156A', shape: 'Round', carat: 0.5, color: 'F', clarity: 'VS1', cut: 'EX EX EX', measurements: '5.07-5.09 x 3.18', details: 'T 58% D 63% R 1.00', tags: ['No shade', 'Excellent luster', '100% eye clean'], price: 875.38, discount: 87.48, image: 'https://placehold.co/300x300.png', hint: 'round diamond' },
@@ -30,6 +32,44 @@ const diamonds = [
 ];
 
 export default function DiamondSearchPage() {
+  const { toast } = useToast();
+  const [likedItems, setLikedItems] = useState(new Set<number>());
+  const [cartItems, setCartItems] = useState(new Set<number>());
+
+  const handleToggleLike = (diamondId: number) => {
+    setLikedItems(prevLiked => {
+      const newLiked = new Set(prevLiked);
+      if (newLiked.has(diamondId)) {
+        newLiked.delete(diamondId);
+        toast({ title: "Removed from liked items." });
+      } else {
+        newLiked.add(diamondId);
+        toast({ title: "Added to liked items!" });
+      }
+      return newLiked;
+    });
+  };
+
+  const handleAddToCart = (diamondId: number) => {
+    if (cartItems.has(diamondId)) {
+      toast({
+        variant: "default",
+        title: "Already in Cart",
+        description: "This diamond is already in your shopping cart.",
+      });
+      return;
+    }
+    setCartItems(prevCart => {
+      const newCart = new Set(prevCart);
+      newCart.add(diamondId);
+      toast({
+        title: "Added to Cart!",
+        description: "The diamond has been added to your cart.",
+      });
+      return newCart;
+    });
+  };
+  
   return (
     <div className="bg-background">
       <div className="container mx-auto py-6 px-4">
@@ -75,7 +115,11 @@ export default function DiamondSearchPage() {
 
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-              {diamonds.map((diamond) => (
+              {diamonds.map((diamond) => {
+                const isLiked = likedItems.has(diamond.id);
+                const isInCart = cartItems.has(diamond.id);
+                
+                return (
                 <Card key={diamond.id} className="overflow-hidden group flex flex-col text-sm">
                   <div className="p-2 flex justify-between items-center">
                     <div className="flex items-center gap-2">
@@ -83,7 +127,9 @@ export default function DiamondSearchPage() {
                       <label htmlFor={`select-${diamond.id}`} className="font-medium">Select</label>
                     </div>
                     <div className="flex items-center gap-1 text-muted-foreground">
-                      <Button variant="ghost" size="icon" className="h-8 w-8"><Heart className="w-4 h-4" /></Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleToggleLike(diamond.id)}>
+                        <Heart className={cn("w-4 h-4", isLiked && "fill-red-500 text-red-500")} />
+                      </Button>
                       <Button variant="ghost" size="icon" className="h-8 w-8"><GitCompareArrows className="w-4 h-4" /></Button>
                       <Button variant="ghost" size="icon" className="h-8 w-8"><Download className="w-4 h-4" /></Button>
                     </div>
@@ -118,13 +164,17 @@ export default function DiamondSearchPage() {
                        <div className="text-lg font-bold">${diamond.price.toLocaleString()}</div>
                        <Badge className="bg-accent/20 text-accent hover:bg-accent/30">-{diamond.discount.toFixed(2)}%</Badge>
                     </div>
-                    <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+                    <Button 
+                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+                      onClick={() => handleAddToCart(diamond.id)}
+                      disabled={isInCart}
+                    >
                       <ShoppingCart size={16} className="mr-2" />
-                      Add to cart
+                      {isInCart ? 'Added to cart' : 'Add to cart'}
                     </Button>
                   </div>
                 </Card>
-              ))}
+              )})}
             </div>
           </TabsContent>
           <TabsContent value="lab">Lab-grown diamonds content goes here.</TabsContent>
