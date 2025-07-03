@@ -21,44 +21,128 @@ import {
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 import { diamonds } from '@/lib/data';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
+import { Separator } from '@/components/ui/separator';
 
 export default function DiamondSearchPage() {
   const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
   
   const [searchTerm, setSearchTerm] = useState('');
-  const [filters, setFilters] = useState({
+  const [simpleFilters, setSimpleFilters] = useState({
     hasPhotos: false,
     hasVideos: false,
     returnable: false,
     myStockOnly: false,
   });
 
+  const { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat } = useMemo(() => {
+    const shapes = [...new Set(diamonds.map((d) => d.shape))];
+    const cuts = [...new Set(diamonds.map((d) => d.cut))];
+    const colors = [...new Set(diamonds.map((d) => d.color))];
+    const clarities = [...new Set(diamonds.map((d) => d.clarity))];
+    const prices = diamonds.map((d) => d.price);
+    const minPrice = Math.floor(Math.min(...prices));
+    const maxPrice = Math.ceil(Math.max(...prices));
+    const carats = diamonds.map((d) => d.carat);
+    const minCarat = Math.min(...carats);
+    const maxCarat = Math.max(...carats);
+    return { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat };
+  }, []);
+
+  const defaultAdvancedFilters = useMemo(() => ({
+    shapes: new Set<string>(),
+    price: [minPrice, maxPrice] as [number, number],
+    carat: [minCarat, maxCarat] as [number, number],
+    cuts: new Set<string>(),
+    colors: new Set<string>(),
+    clarities: new Set<string>(),
+  }), [minPrice, maxPrice, minCarat, maxCarat]);
+
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+  const [advancedFilters, setAdvancedFilters] = useState(defaultAdvancedFilters);
+  const [tempFilters, setTempFilters] = useState(advancedFilters);
+
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
   };
 
-  const toggleFilter = (filterName: keyof typeof filters) => {
-    setFilters(prevFilters => ({
+  const toggleSimpleFilter = (filterName: keyof typeof simpleFilters) => {
+    setSimpleFilters(prevFilters => ({
       ...prevFilters,
       [filterName]: !prevFilters[filterName],
     }));
   };
 
-  const filteredDiamonds = diamonds.filter(diamond => {
-    const searchTermLower = searchTerm.toLowerCase();
-    const matchesSearch = 
-      diamond.stockId.toLowerCase().includes(searchTermLower) ||
-      diamond.igi.toLowerCase().includes(searchTermLower);
+  const handleTempFilterChange = <K extends keyof typeof tempFilters, V>(key: K, value: V) => {
+    setTempFilters(prev => ({ ...prev, [key]: value }));
+  };
 
-    const matchesFilters =
-      (!filters.hasPhotos || !!diamond.image) &&
-      (!filters.hasVideos || diamond.hasVideo) &&
-      (!filters.returnable || diamond.isReturnable) &&
-      (!filters.myStockOnly || diamond.isMyStock);
+  const handleTempSetToggle = (key: 'shapes' | 'cuts' | 'colors' | 'clarities', value: string) => {
+    setTempFilters(prev => {
+      const newSet = new Set(prev[key]);
+      if (newSet.has(value)) {
+        newSet.delete(value);
+      } else {
+        newSet.add(value);
+      }
+      return { ...prev, [key]: newSet };
+    });
+  };
 
-    return matchesSearch && matchesFilters;
-  });
+  const applyFilters = () => {
+    setAdvancedFilters(tempFilters);
+    setIsFilterSheetOpen(false);
+  };
+
+  const resetFilters = () => {
+    setAdvancedFilters(defaultAdvancedFilters);
+    setTempFilters(defaultAdvancedFilters);
+    setIsFilterSheetOpen(false);
+  };
+
+  const clearTempFilters = () => {
+    setTempFilters(defaultAdvancedFilters);
+  }
+
+  const filteredDiamonds = useMemo(() => {
+    return diamonds.filter(diamond => {
+      const searchTermLower = searchTerm.toLowerCase();
+      const matchesSearch = 
+        diamond.stockId.toLowerCase().includes(searchTermLower) ||
+        diamond.igi.toLowerCase().includes(searchTermLower);
+
+      const matchesSimpleFilters =
+        (!simpleFilters.hasPhotos || !!diamond.image) &&
+        (!simpleFilters.hasVideos || diamond.hasVideo) &&
+        (!simpleFilters.returnable || diamond.isReturnable) &&
+        (!simpleFilters.myStockOnly || diamond.isMyStock);
+
+      const matchesAdvancedFilters =
+        (advancedFilters.shapes.size === 0 || advancedFilters.shapes.has(diamond.shape)) &&
+        (diamond.price >= advancedFilters.price[0] && diamond.price <= advancedFilters.price[1]) &&
+        (diamond.carat >= advancedFilters.carat[0] && diamond.carat <= advancedFilters.carat[1]) &&
+        (advancedFilters.cuts.size === 0 || advancedFilters.cuts.has(diamond.cut)) &&
+        (advancedFilters.colors.size === 0 || advancedFilters.colors.has(diamond.color)) &&
+        (advancedFilters.clarities.size === 0 || advancedFilters.clarities.has(diamond.clarity));
+
+      return matchesSearch && matchesSimpleFilters && matchesAdvancedFilters;
+    });
+  }, [searchTerm, simpleFilters, advancedFilters]);
+
+  const activeFilterCount = useMemo(() =>
+    advancedFilters.shapes.size +
+    advancedFilters.cuts.size +
+    advancedFilters.colors.size +
+    advancedFilters.clarities.size +
+    (advancedFilters.price[0] !== minPrice || advancedFilters.price[1] !== maxPrice ? 1 : 0) +
+    (advancedFilters.carat[0] !== minCarat || advancedFilters.carat[1] !== maxCarat ? 1 : 0)
+  , [advancedFilters, minPrice, maxPrice, minCarat, maxCarat]);
+
 
   return (
     <div className="bg-background">
@@ -92,7 +176,94 @@ export default function DiamondSearchPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 mb-6 p-4 border rounded-lg">
-                <Button variant="outline"><Filter className="mr-2" /> All filters</Button>
+                <Sheet open={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen}>
+                  <SheetTrigger asChild>
+                    <Button variant="outline">
+                      <Filter className="mr-2" /> All filters
+                      {activeFilterCount > 0 && <Badge variant="secondary" className="ml-2 rounded-full px-2">{activeFilterCount}</Badge>}
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent className="flex flex-col">
+                    <SheetHeader>
+                      <SheetTitle>All Filters</SheetTitle>
+                      <SheetDescription>
+                        Refine your search to find the perfect diamond.
+                      </SheetDescription>
+                    </SheetHeader>
+                    <Separator />
+                    <ScrollArea className="flex-grow my-4 pr-6">
+                      <Accordion type="multiple" defaultValue={['shape', 'price', 'carat']} className="w-full">
+                        <AccordionItem value="shape">
+                          <AccordionTrigger>Shape</AccordionTrigger>
+                          <AccordionContent>
+                            <div className="grid grid-cols-3 gap-2">
+                              {shapes.map(s => (
+                                <Button key={s} variant={tempFilters.shapes.has(s) ? 'secondary' : 'outline'} onClick={() => handleTempSetToggle('shapes', s)}>{s}</Button>
+                              ))}
+                            </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="price">
+                          <AccordionTrigger>Price</AccordionTrigger>
+                          <AccordionContent>
+                            <div className="flex justify-between text-sm mb-2">
+                              <span>${tempFilters.price[0].toLocaleString()}</span>
+                              <span>${tempFilters.price[1].toLocaleString()}</span>
+                            </div>
+                            <Slider min={minPrice} max={maxPrice} step={100} value={tempFilters.price} onValueChange={value => handleTempFilterChange('price', value)} />
+                          </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="carat">
+                          <AccordionTrigger>Carat</AccordionTrigger>
+                          <AccordionContent>
+                            <div className="flex justify-between text-sm mb-2">
+                              <span>{tempFilters.carat[0].toFixed(2)} ct</span>
+                              <span>{tempFilters.carat[1].toFixed(2)} ct</span>
+                            </div>
+                            <Slider min={minCarat} max={maxCarat} step={0.01} value={tempFilters.carat} onValueChange={value => handleTempFilterChange('carat', value)} />
+                          </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="cut">
+                          <AccordionTrigger>Cut</AccordionTrigger>
+                          <AccordionContent>
+                             <div className="grid grid-cols-3 gap-2">
+                              {cuts.map(c => (
+                                <Button key={c} variant={tempFilters.cuts.has(c) ? 'secondary' : 'outline'} onClick={() => handleTempSetToggle('cuts', c)}>{c}</Button>
+                              ))}
+                            </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                         <AccordionItem value="color">
+                          <AccordionTrigger>Color</AccordionTrigger>
+                          <AccordionContent>
+                             <div className="grid grid-cols-4 gap-2">
+                              {colors.map(c => (
+                                <Button key={c} variant={tempFilters.colors.has(c) ? 'secondary' : 'outline'} onClick={() => handleTempSetToggle('colors', c)}>{c}</Button>
+                              ))}
+                            </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                         <AccordionItem value="clarity">
+                          <AccordionTrigger>Clarity</AccordionTrigger>
+                          <AccordionContent>
+                             <div className="grid grid-cols-4 gap-2">
+                              {clarities.map(c => (
+                                <Button key={c} variant={tempFilters.clarities.has(c) ? 'secondary' : 'outline'} onClick={() => handleTempSetToggle('clarities', c)}>{c}</Button>
+                              ))}
+                            </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                      </Accordion>
+                    </ScrollArea>
+                    <Separator />
+                    <SheetFooter>
+                      <Button variant="ghost" onClick={clearTempFilters}>Clear all</Button>
+                      <div className="flex-grow" />
+                      <Button variant="outline" onClick={() => setIsFilterSheetOpen(false)}>Cancel</Button>
+                      <Button onClick={applyFilters}>Show results</Button>
+                    </SheetFooter>
+                  </SheetContent>
+                </Sheet>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input 
@@ -103,33 +274,34 @@ export default function DiamondSearchPage() {
                   />
                 </div>
                 <Button 
-                  variant={filters.hasPhotos ? 'secondary' : 'outline'} 
+                  variant={simpleFilters.hasPhotos ? 'secondary' : 'outline'} 
                   size="sm"
-                  onClick={() => toggleFilter('hasPhotos')}
+                  onClick={() => toggleSimpleFilter('hasPhotos')}
                 >
                   Has photos
                 </Button>
                 <Button 
-                  variant={filters.hasVideos ? 'secondary' : 'outline'} 
+                  variant={simpleFilters.hasVideos ? 'secondary' : 'outline'} 
                   size="sm"
-                  onClick={() => toggleFilter('hasVideos')}
+                  onClick={() => toggleSimpleFilter('hasVideos')}
                 >
                   Has videos
                 </Button>
                 <Button 
-                  variant={filters.returnable ? 'secondary' : 'outline'} 
+                  variant={simpleFilters.returnable ? 'secondary' : 'outline'} 
                   size="sm"
-                  onClick={() => toggleFilter('returnable')}
+                  onClick={() => toggleSimpleFilter('returnable')}
                 >
                   Returnable
                 </Button>
                 <Button 
-                  variant={filters.myStockOnly ? 'secondary' : 'outline'} 
+                  variant={simpleFilters.myStockOnly ? 'secondary' : 'outline'} 
                   size="sm"
-                  onClick={() => toggleFilter('myStockOnly')}
+                  onClick={() => toggleSimpleFilter('myStockOnly')}
                 >
                   My stock only
                 </Button>
+                 {activeFilterCount > 0 && <Button variant="ghost" size="sm" onClick={resetFilters}>Clear All Filters</Button>}
             </div>
 
 
@@ -195,6 +367,16 @@ export default function DiamondSearchPage() {
                 </Card>
               )})}
             </div>
+            {filteredDiamonds.length === 0 && (
+              <Card className="text-center py-12">
+                <CardContent>
+                    <Search className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                    <h2 className="text-2xl font-semibold mb-2">No Diamonds Found</h2>
+                    <p className="text-muted-foreground mb-6">Try adjusting your filters to find what you're looking for.</p>
+                    <Button onClick={resetFilters}>Clear All Filters</Button>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
           <TabsContent value="lab">Lab-grown diamonds content goes here.</TabsContent>
           <TabsContent value="gemstones">Gemstones content goes here.</TabsContent>
