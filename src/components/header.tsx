@@ -22,8 +22,9 @@ export default function Header() {
             <Button variant="ghost" size="icon" className="md:hidden">
               <PanelLeft />
             </Button>
-            <Link href="/" className="flex items-center gap-2 text-xl font-bold">
-              VO
+            <Link href="/" className="flex items-center gap-2 text-2xl font-headline">
+              <Diamond className="h-6 w-6" />
+              <span>Rare Diamonds</span>
             </Link>
           </div>
           
