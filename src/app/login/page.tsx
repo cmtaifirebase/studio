@@ -44,7 +44,7 @@ export default function LoginPage() {
           description = 'Access to this account has been temporarily disabled due to many failed login attempts. You can try again later.';
           break;
         default:
-          description = 'An unexpected error occurred. Please try again.';
+          description = error.message || 'An unexpected error occurred. Please try again.';
           break;
       }
       toast({
