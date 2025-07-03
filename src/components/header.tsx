@@ -1,81 +1,107 @@
 'use client';
 
 import Link from 'next/link';
-import { Diamond, LogIn, UserPlus, Package, Building } from 'lucide-react';
+import { Diamond, Search, PanelLeft, Globe, Heart, ShoppingCart, UserCircle, ChevronDown, UserPlus, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
+import { Input } from '@/components/ui/input';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
-
+import { Badge } from '@/components/ui/badge';
 
 export default function Header() {
-  const pathname = usePathname();
-
-  const navLinks = [
-    { href: '/', label: 'Search Diamonds' },
-  ];
-
   return (
     <header className="bg-card border-b sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center h-16">
-          <Link href="/" className="flex items-center gap-2 text-xl font-semibold">
-            <Diamond className="text-accent h-7 w-7" />
-            <h1 className="font-headline text-2xl tracking-tight">Rare Diamonds</h1>
-          </Link>
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" className="md:hidden">
+              <PanelLeft />
+            </Button>
+            <Link href="/" className="flex items-center gap-2 text-xl font-bold">
+              VO
+            </Link>
+          </div>
+          
+          <div className="flex-1 max-w-xl mx-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Search all diamonds..." className="pl-9" />
+            </div>
+          </div>
 
-          <nav className="hidden md:flex items-center gap-2">
-            {navLinks.map((link) => (
-              <Button key={link.href} variant="ghost" asChild>
-                <Link href={link.href} className={cn(pathname === link.href ? 'font-bold text-primary' : '')}>
-                  {link.label}
-                </Link>
-              </Button>
-            ))}
-            
+          <div className="hidden md:flex items-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost">
-                  For Suppliers
-                  <Building className="ml-2 h-4 w-4" />
+                  <Globe className="mr-1" />
+                  English
+                  <ChevronDown className="ml-1" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem>English</DropdownMenuItem>
+                <DropdownMenuItem>Español</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost">
+                  USD
+                  <ChevronDown className="ml-1" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem>USD</DropdownMenuItem>
+                <DropdownMenuItem>EUR</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <Button variant="ghost" size="icon">
+              <Heart />
+            </Button>
+            <Button variant="ghost" size="icon" className="relative">
+              <ShoppingCart />
+              <Badge className="absolute -top-1 -right-1 px-1.5 py-0.5 h-auto leading-none">3</Badge>
+            </Button>
+             <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <UserCircle />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem asChild>
-                  <Link href="/supplier/inventory">
-                    <Package className="mr-2 h-4 w-4" />
-                    <span>Inventory</span>
+                 <DropdownMenuItem asChild>
+                  <Link href="/login">
+                    <LogIn className="mr-2 h-4 w-4" />
+                    <span>Login</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
+                  <Link href="/register">
+                    <UserPlus className="mr-2 h-4 w-4" />
+                    <span>Register</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/supplier/inventory">
+                    Supplier Inventory
+                  </Link>
+                </DropdownMenuItem>
+                 <DropdownMenuItem asChild>
                   <Link href="/supplier/orders">
-                    <Package className="mr-2 h-4 w-4" />
-                    <span>Orders</span>
+                    Supplier Orders
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" asChild>
-              <Link href="/login">
-                <LogIn className="mr-2 h-4 w-4" />
-                Login
-              </Link>
-            </Button>
-            <Button asChild>
-              <Link href="/register">
-                <UserPlus className="mr-2 h-4 w-4" />
-                Register
-              </Link>
-            </Button>
+            <Button>Live chat</Button>
           </div>
         </div>
       </div>
