@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -101,12 +102,14 @@ export default function Header() {
             <Button variant="ghost" size="icon">
               <Heart />
             </Button>
-            <Button variant="ghost" size="icon" className="relative">
-              <ShoppingCart />
-              {cartItems.size > 0 && (
-                <Badge className="absolute -top-1 -right-1 px-1.5 py-0.5 h-auto leading-none">{cartItems.size}</Badge>
-              )}
-            </Button>
+            <Link href="/cart">
+              <Button variant="ghost" size="icon" className="relative">
+                <ShoppingCart />
+                {cartItems.size > 0 && (
+                  <Badge className="absolute -top-1 -right-1 px-1.5 py-0.5 h-auto leading-none">{cartItems.size}</Badge>
+                )}
+              </Button>
+            </Link>
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon">

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
@@ -8,6 +9,7 @@ interface AppContextType {
   toggleLike: (diamondId: number) => void;
   cartItems: Set<number>;
   addToCart: (diamondId: number) => void;
+  removeFromCart: (diamondId: number) => void;
   isChatOpen: boolean;
   toggleChat: () => void;
 }
@@ -53,13 +55,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       return newCart;
     });
   };
+
+  const removeFromCart = (diamondId: number) => {
+    setCartItems(prevCart => {
+      const newCart = new Set(prevCart);
+      newCart.delete(diamondId);
+      toast({
+        variant: "destructive",
+        title: "Removed from Cart",
+        description: "The diamond has been removed from your cart.",
+      });
+      return newCart;
+    });
+  };
   
   const toggleChat = () => {
     setIsChatOpen(prev => !prev);
   };
 
   return (
-    <AppContext.Provider value={{ likedItems, toggleLike, cartItems, addToCart, isChatOpen, toggleChat }}>
+    <AppContext.Provider value={{ likedItems, toggleLike, cartItems, addToCart, removeFromCart, isChatOpen, toggleChat }}>
       {children}
     </AppContext.Provider>
   );
