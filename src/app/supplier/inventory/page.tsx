@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import Image from 'next/image';
 import {
   Table,
   TableBody,
@@ -24,9 +25,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Upload, Edit, Trash2 } from 'lucide-react';
 
 const inventory = [
-  { id: 'D001', shape: 'Round', carat: 1.02, color: 'D', clarity: 'VVS1', cut: 'Excellent', lab: 'GIA', price: 12500, stock: 1 },
-  { id: 'D002', shape: 'Princess', carat: 2.5, color: 'E', clarity: 'VS2', cut: 'Very Good', lab: 'IGI', price: 28000, stock: 3 },
-  { id: 'D003', shape: 'Cushion', carat: 0.9, color: 'F', clarity: 'SI1', cut: 'Excellent', lab: 'GIA', price: 7800, stock: 5 },
+  { id: 'D001', shape: 'Round', carat: 1.02, color: 'D', clarity: 'VVS1', cut: 'Excellent', lab: 'GIA', price: 12500, stock: 1, image: 'https://placehold.co/80x80.png' },
+  { id: 'D002', shape: 'Princess', carat: 2.5, color: 'E', clarity: 'VS2', cut: 'Very Good', lab: 'IGI', price: 28000, stock: 3, image: 'https://placehold.co/80x80.png' },
+  { id: 'D003', shape: 'Cushion', carat: 0.9, color: 'F', clarity: 'SI1', cut: 'Excellent', lab: 'GIA', price: 7800, stock: 5, image: 'https://placehold.co/80x80.png' },
 ];
 
 export default function InventoryPage() {
@@ -48,6 +49,10 @@ export default function InventoryPage() {
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
+               <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="image" className="text-right">Image</Label>
+                <Input id="image" type="file" className="col-span-3" />
+              </div>
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="shape" className="text-right">Shape</Label>
                 <Select><SelectTrigger id="shape" className="col-span-3"><SelectValue placeholder="Select shape" /></SelectTrigger><SelectContent><SelectItem value="round">Round</SelectItem></SelectContent></Select>
@@ -77,6 +82,7 @@ export default function InventoryPage() {
           <TableHeader>
             <TableRow>
               <TableHead>ID</TableHead>
+              <TableHead>Image</TableHead>
               <TableHead>Shape</TableHead>
               <TableHead>Carat</TableHead>
               <TableHead>Color</TableHead>
@@ -91,6 +97,9 @@ export default function InventoryPage() {
             {inventory.map((item) => (
               <TableRow key={item.id}>
                 <TableCell className="font-mono text-sm">{item.id}</TableCell>
+                <TableCell>
+                  <Image src={item.image} alt={item.shape} width={40} height={40} className="rounded-md" data-ai-hint="diamond" />
+                </TableCell>
                 <TableCell>{item.shape}</TableCell>
                 <TableCell>{item.carat.toFixed(2)}</TableCell>
                 <TableCell>{item.color}</TableCell>

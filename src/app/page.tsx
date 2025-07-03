@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,15 +12,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Diamond, Search, Filter } from 'lucide-react';
 
 const diamonds = [
-  { id: 1, shape: 'Round', carat: 1.02, color: 'D', clarity: 'VVS1', cut: 'Excellent', lab: 'GIA', price: 12500 },
-  { id: 2, shape: 'Princess', carat: 2.5, color: 'E', clarity: 'VS2', cut: 'Very Good', lab: 'IGI', price: 28000 },
-  { id: 3, shape: 'Cushion', carat: 0.9, color: 'F', clarity: 'SI1', cut: 'Excellent', lab: 'GIA', price: 7800 },
-  { id: 4, shape: 'Emerald', carat: 3.1, color: 'D', clarity: 'IF', cut: 'Excellent', lab: 'GIA', price: 75000 },
-  { id: 5, shape: 'Oval', carat: 1.75, color: 'G', clarity: 'VVS2', cut: 'Very Good', lab: 'HRD', price: 19000 },
-  { id: 6, shape: 'Radiant', carat: 1.2, color: 'E', clarity: 'VS1', cut: 'Excellent', lab: 'GIA', price: 14500 },
-  { id: 7, shape: 'Marquise', carat: 0.85, color: 'H', clarity: 'SI2', cut: 'Good', lab: 'IGI', price: 4500 },
-  { id: 8, shape: 'Pear', carat: 2.0, color: 'F', clarity: 'VVS1', cut: 'Excellent', lab: 'GIA', price: 32000 },
-  { id: 9, shape: 'Asscher', carat: 1.5, color: 'I', clarity: 'VS2', cut: 'Very Good', lab: 'GIA', price: 15500 },
+  { id: 1, shape: 'Round', carat: 1.02, color: 'D', clarity: 'VVS1', cut: 'Excellent', lab: 'GIA', price: 12500, image: 'https://placehold.co/80x80.png' },
+  { id: 2, shape: 'Princess', carat: 2.5, color: 'E', clarity: 'VS2', cut: 'Very Good', lab: 'IGI', price: 28000, image: 'https://placehold.co/80x80.png' },
+  { id: 3, shape: 'Cushion', carat: 0.9, color: 'F', clarity: 'SI1', cut: 'Excellent', lab: 'GIA', price: 7800, image: 'https://placehold.co/80x80.png' },
+  { id: 4, shape: 'Emerald', carat: 3.1, color: 'D', clarity: 'IF', cut: 'Excellent', lab: 'GIA', price: 75000, image: 'https://placehold.co/80x80.png' },
+  { id: 5, shape: 'Oval', carat: 1.75, color: 'G', clarity: 'VVS2', cut: 'Very Good', lab: 'HRD', price: 19000, image: 'https://placehold.co/80x80.png' },
+  { id: 6, shape: 'Radiant', carat: 1.2, color: 'E', clarity: 'VS1', cut: 'Excellent', lab: 'GIA', price: 14500, image: 'https://placehold.co/80x80.png' },
+  { id: 7, shape: 'Marquise', carat: 0.85, color: 'H', clarity: 'SI2', cut: 'Good', lab: 'IGI', price: 4500, image: 'https://placehold.co/80x80.png' },
+  { id: 8, shape: 'Pear', carat: 2.0, color: 'F', clarity: 'VVS1', cut: 'Excellent', lab: 'GIA', price: 32000, image: 'https://placehold.co/80x80.png' },
+  { id: 9, shape: 'Asscher', carat: 1.5, color: 'I', clarity: 'VS2', cut: 'Very Good', lab: 'GIA', price: 15500, image: 'https://placehold.co/80x80.png' },
 ];
 
 const shapes = ["Round", "Princess", "Cushion", "Emerald", "Oval", "Radiant", "Asscher", "Marquise", "Heart", "Pear"];
@@ -112,6 +113,7 @@ export default function DiamondSearchPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead>Image</TableHead>
                     <TableHead>Shape</TableHead>
                     <TableHead className="text-right">Carat</TableHead>
                     <TableHead>Color</TableHead>
@@ -125,6 +127,9 @@ export default function DiamondSearchPage() {
                 <TableBody>
                   {diamonds.map((diamond) => (
                     <TableRow key={diamond.id}>
+                      <TableCell>
+                        <Image src={diamond.image} alt={diamond.shape} width={40} height={40} className="rounded-md" data-ai-hint="diamond" />
+                      </TableCell>
                       <TableCell className="font-medium flex items-center gap-2"><Diamond size={16} className="text-accent"/>{diamond.shape}</TableCell>
                       <TableCell className="text-right">{diamond.carat.toFixed(2)}</TableCell>
                       <TableCell>{diamond.color}</TableCell>
