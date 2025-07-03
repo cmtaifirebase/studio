@@ -37,7 +37,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import B2BFeatures from '@/components/b2b-features';
 
 export default function DiamondSearchPage() {
   const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
@@ -551,7 +550,6 @@ export default function DiamondSearchPage() {
           </Tabs>
         </div>
       </div>
-      <B2BFeatures />
     </>
   );
 }
