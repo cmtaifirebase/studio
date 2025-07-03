@@ -3,24 +3,22 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Diamond, Search, Filter } from 'lucide-react';
 
 const diamonds = [
-  { id: 1, shape: 'Round', carat: 1.02, color: 'D', clarity: 'VVS1', cut: 'Excellent', lab: 'GIA', price: 12500, image: 'https://placehold.co/80x80.png' },
-  { id: 2, shape: 'Princess', carat: 2.5, color: 'E', clarity: 'VS2', cut: 'Very Good', lab: 'IGI', price: 28000, image: 'https://placehold.co/80x80.png' },
-  { id: 3, shape: 'Cushion', carat: 0.9, color: 'F', clarity: 'SI1', cut: 'Excellent', lab: 'GIA', price: 7800, image: 'https://placehold.co/80x80.png' },
-  { id: 4, shape: 'Emerald', carat: 3.1, color: 'D', clarity: 'IF', cut: 'Excellent', lab: 'GIA', price: 75000, image: 'https://placehold.co/80x80.png' },
-  { id: 5, shape: 'Oval', carat: 1.75, color: 'G', clarity: 'VVS2', cut: 'Very Good', lab: 'HRD', price: 19000, image: 'https://placehold.co/80x80.png' },
-  { id: 6, shape: 'Radiant', carat: 1.2, color: 'E', clarity: 'VS1', cut: 'Excellent', lab: 'GIA', price: 14500, image: 'https://placehold.co/80x80.png' },
-  { id: 7, shape: 'Marquise', carat: 0.85, color: 'H', clarity: 'SI2', cut: 'Good', lab: 'IGI', price: 4500, image: 'https://placehold.co/80x80.png' },
-  { id: 8, shape: 'Pear', carat: 2.0, color: 'F', clarity: 'VVS1', cut: 'Excellent', lab: 'GIA', price: 32000, image: 'https://placehold.co/80x80.png' },
-  { id: 9, shape: 'Asscher', carat: 1.5, color: 'I', clarity: 'VS2', cut: 'Very Good', lab: 'GIA', price: 15500, image: 'https://placehold.co/80x80.png' },
+  { id: 1, shape: 'Round', carat: 1.02, color: 'D', clarity: 'VVS1', cut: 'Excellent', lab: 'GIA', price: 12500, image: 'https://placehold.co/600x400.png', hint: 'round diamond' },
+  { id: 2, shape: 'Princess', carat: 2.5, color: 'E', clarity: 'VS2', cut: 'Very Good', lab: 'IGI', price: 28000, image: 'https://placehold.co/600x400.png', hint: 'princess diamond' },
+  { id: 3, shape: 'Cushion', carat: 0.9, color: 'F', clarity: 'SI1', cut: 'Excellent', lab: 'GIA', price: 7800, image: 'https://placehold.co/600x400.png', hint: 'cushion diamond' },
+  { id: 4, shape: 'Emerald', carat: 3.1, color: 'D', clarity: 'IF', cut: 'Excellent', lab: 'GIA', price: 75000, image: 'https://placehold.co/600x400.png', hint: 'emerald diamond' },
+  { id: 5, shape: 'Oval', carat: 1.75, color: 'G', clarity: 'VVS2', cut: 'Very Good', lab: 'HRD', price: 19000, image: 'https://placehold.co/600x400.png', hint: 'oval diamond' },
+  { id: 6, shape: 'Radiant', carat: 1.2, color: 'E', clarity: 'VS1', cut: 'Excellent', lab: 'GIA', price: 14500, image: 'https://placehold.co/600x400.png', hint: 'radiant diamond' },
+  { id: 7, shape: 'Marquise', carat: 0.85, color: 'H', clarity: 'SI2', cut: 'Good', lab: 'IGI', price: 4500, image: 'https://placehold.co/600x400.png', hint: 'marquise diamond' },
+  { id: 8, shape: 'Pear', carat: 2.0, color: 'F', clarity: 'VVS1', cut: 'Excellent', lab: 'GIA', price: 32000, image: 'https://placehold.co/600x400.png', hint: 'pear diamond' },
+  { id: 9, shape: 'Asscher', carat: 1.5, color: 'I', clarity: 'VS2', cut: 'Very Good', lab: 'GIA', price: 15500, image: 'https://placehold.co/600x400.png', hint: 'asscher diamond' },
 ];
 
 const shapes = ["Round", "Princess", "Cushion", "Emerald", "Oval", "Radiant", "Asscher", "Marquise", "Heart", "Pear"];
@@ -105,47 +103,35 @@ export default function DiamondSearchPage() {
         </div>
 
         <div className="lg:col-span-3">
-          <Card>
-            <CardHeader>
-              <CardTitle>Diamond Listings</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Image</TableHead>
-                    <TableHead>Shape</TableHead>
-                    <TableHead className="text-right">Carat</TableHead>
-                    <TableHead>Color</TableHead>
-                    <TableHead>Clarity</TableHead>
-                    <TableHead>Cut</TableHead>
-                    <TableHead>Lab</TableHead>
-                    <TableHead className="text-right">Price</TableHead>
-                    <TableHead></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {diamonds.map((diamond) => (
-                    <TableRow key={diamond.id}>
-                      <TableCell>
-                        <Image src={diamond.image} alt={diamond.shape} width={40} height={40} className="rounded-md" data-ai-hint="diamond" />
-                      </TableCell>
-                      <TableCell className="font-medium flex items-center gap-2"><Diamond size={16} className="text-accent"/>{diamond.shape}</TableCell>
-                      <TableCell className="text-right">{diamond.carat.toFixed(2)}</TableCell>
-                      <TableCell>{diamond.color}</TableCell>
-                      <TableCell>{diamond.clarity}</TableCell>
-                      <TableCell>{diamond.cut}</TableCell>
-                      <TableCell>{diamond.lab}</TableCell>
-                      <TableCell className="text-right font-semibold">${diamond.price.toLocaleString()}</TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="default" size="sm">Buy Now</Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {diamonds.map((diamond) => (
+                    <Card key={diamond.id} className="overflow-hidden group flex flex-col">
+                        <CardHeader className="p-0">
+                            <Image
+                                src={diamond.image}
+                                alt={diamond.shape}
+                                width={400}
+                                height={300}
+                                className="rounded-t-lg w-full object-cover aspect-[4/3] group-hover:scale-105 transition-transform duration-300"
+                                data-ai-hint={diamond.hint}
+                            />
+                        </CardHeader>
+                        <CardContent className="p-4 space-y-2 flex-grow">
+                            <CardTitle className="text-xl font-headline">{diamond.shape} - {diamond.carat.toFixed(2)} ct</CardTitle>
+                            <CardDescription>
+                                {diamond.cut} Cut • {diamond.color} Color • {diamond.clarity} Clarity • {diamond.lab}
+                            </CardDescription>
+                            <div className="text-2xl font-bold pt-2">${diamond.price.toLocaleString()}</div>
+                        </CardContent>
+                        <CardFooter className="p-4 pt-0">
+                            <Button className="w-full" variant="default">
+                                <Diamond size={16} className="mr-2"/>
+                                Buy Now
+                            </Button>
+                        </CardFooter>
+                    </Card>
+                ))}
+            </div>
         </div>
       </div>
     </div>
