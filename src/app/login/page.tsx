@@ -30,10 +30,27 @@ export default function LoginPage() {
       });
       router.push('/');
     } catch (error: any) {
+      let description = 'An error occurred. Please try again.';
+      switch (error.code) {
+        case 'auth/invalid-email':
+          description = 'Please enter a valid email address.';
+          break;
+        case 'auth/user-not-found':
+        case 'auth/wrong-password':
+        case 'auth/invalid-credential':
+          description = 'Incorrect email or password.';
+          break;
+        case 'auth/too-many-requests':
+          description = 'Access to this account has been temporarily disabled due to many failed login attempts. You can try again later.';
+          break;
+        default:
+          description = 'An unexpected error occurred. Please try again.';
+          break;
+      }
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: 'Please check your email and password.',
+        description: description,
       });
     } finally {
       setIsLoading(false);

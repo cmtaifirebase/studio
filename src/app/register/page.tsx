@@ -31,12 +31,25 @@ export default function RegisterPage() {
       });
       router.push('/');
     } catch (error: any) {
+      let description = 'An error occurred. Please try again.';
+      switch (error.code) {
+        case 'auth/email-already-in-use':
+          description = 'This email is already registered.';
+          break;
+        case 'auth/invalid-email':
+          description = 'Please enter a valid email address.';
+          break;
+        case 'auth/weak-password':
+          description = 'Password is too weak. Please use at least 6 characters.';
+          break;
+        default:
+          description = 'An unexpected error occurred during registration. Please try again.';
+          break;
+      }
       toast({
         variant: 'destructive',
         title: 'Registration Failed',
-        description: error.code === 'auth/email-already-in-use' 
-          ? 'This email is already registered.' 
-          : 'An error occurred. Please try again.',
+        description: description,
       });
     } finally {
       setIsLoading(false);
