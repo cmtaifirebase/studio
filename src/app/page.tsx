@@ -86,7 +86,14 @@ export default function DiamondSearchPage() {
 
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
   const [advancedFilters, setAdvancedFilters] = useState(defaultAdvancedFilters);
-  const [tempFilters, setTempFilters] = useState(advancedFilters);
+  const [tempFilters, setTempFilters] = useState(defaultAdvancedFilters);
+
+  // Sync temp filters with advanced filters when the sheet is opened
+  useEffect(() => {
+    if (isFilterSheetOpen) {
+      setTempFilters(advancedFilters);
+    }
+  }, [isFilterSheetOpen, advancedFilters]);
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
@@ -270,7 +277,7 @@ export default function DiamondSearchPage() {
                               <span>${tempFilters.price[0].toLocaleString()}</span>
                               <span>${tempFilters.price[1].toLocaleString()}</span>
                             </div>
-                            <Slider min={minPrice} max={maxPrice} step={100} value={tempFilters.price} onValueChange={value => handleTempFilterChange('price', value)} />
+                            <Slider min={minPrice} max={maxPrice} step={100} value={tempFilters.price} onValueChange={value => handleTempFilterChange('price', value as [number, number])} />
                           </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="carat">
@@ -280,7 +287,7 @@ export default function DiamondSearchPage() {
                               <span>{tempFilters.carat[0].toFixed(2)} ct</span>
                               <span>{tempFilters.carat[1].toFixed(2)} ct</span>
                             </div>
-                            <Slider min={minCarat} max={maxCarat} step={0.01} value={tempFilters.carat} onValueChange={value => handleTempFilterChange('carat', value)} />
+                            <Slider min={minCarat} max={maxCarat} step={0.01} value={tempFilters.carat} onValueChange={value => handleTempFilterChange('carat', value as [number, number])} />
                           </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="cut">
