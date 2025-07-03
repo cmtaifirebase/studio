@@ -53,7 +53,7 @@ export default function DiamondSearchPage() {
   const [selectedItems, setSelectedItems] = useState(new Set<number>());
 
 
-  const { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat } = useMemo(() => {
+  const { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat, polishes, symmetries, fluorescences, certifications } = useMemo(() => {
     const shapes = [...new Set(diamonds.map((d) => d.shape))];
     const cuts = [...new Set(diamonds.map((d) => d.cut))];
     const colors = [...new Set(diamonds.map((d) => d.color))];
@@ -64,7 +64,11 @@ export default function DiamondSearchPage() {
     const carats = diamonds.map((d) => d.carat);
     const minCarat = Math.min(...carats);
     const maxCarat = Math.max(...carats);
-    return { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat };
+    const polishes = [...new Set(diamonds.map((d) => d.polish))];
+    const symmetries = [...new Set(diamonds.map((d) => d.symmetry))];
+    const fluorescences = [...new Set(diamonds.map((d) => d.fluorescence))];
+    const certifications = [...new Set(diamonds.map((d) => d.certification))];
+    return { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat, polishes, symmetries, fluorescences, certifications };
   }, []);
 
   const defaultAdvancedFilters = useMemo(() => ({
@@ -74,6 +78,10 @@ export default function DiamondSearchPage() {
     cuts: new Set<string>(),
     colors: new Set<string>(),
     clarities: new Set<string>(),
+    polishes: new Set<string>(),
+    symmetries: new Set<string>(),
+    fluorescences: new Set<string>(),
+    certifications: new Set<string>(),
   }), [minPrice, maxPrice, minCarat, maxCarat]);
 
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
@@ -95,7 +103,7 @@ export default function DiamondSearchPage() {
     setTempFilters(prev => ({ ...prev, [key]: value }));
   };
 
-  const handleTempSetToggle = (key: 'shapes' | 'cuts' | 'colors' | 'clarities', value: string) => {
+  const handleTempSetToggle = (key: 'shapes' | 'cuts' | 'colors' | 'clarities' | 'polishes' | 'symmetries' | 'fluorescences' | 'certifications', value: string) => {
     setTempFilters(prev => {
       const newSet = new Set(prev[key]);
       if (newSet.has(value)) {
@@ -142,7 +150,11 @@ export default function DiamondSearchPage() {
         (diamond.carat >= advancedFilters.carat[0] && diamond.carat <= advancedFilters.carat[1]) &&
         (advancedFilters.cuts.size === 0 || advancedFilters.cuts.has(diamond.cut)) &&
         (advancedFilters.colors.size === 0 || advancedFilters.colors.has(diamond.color)) &&
-        (advancedFilters.clarities.size === 0 || advancedFilters.clarities.has(diamond.clarity));
+        (advancedFilters.clarities.size === 0 || advancedFilters.clarities.has(diamond.clarity)) &&
+        (advancedFilters.polishes.size === 0 || advancedFilters.polishes.has(diamond.polish)) &&
+        (advancedFilters.symmetries.size === 0 || advancedFilters.symmetries.has(diamond.symmetry)) &&
+        (advancedFilters.fluorescences.size === 0 || advancedFilters.fluorescences.has(diamond.fluorescence)) &&
+        (advancedFilters.certifications.size === 0 || advancedFilters.certifications.has(diamond.certification));
 
       return matchesSearch && matchesSimpleFilters && matchesAdvancedFilters;
     });
@@ -156,6 +168,10 @@ export default function DiamondSearchPage() {
     advancedFilters.cuts.size +
     advancedFilters.colors.size +
     advancedFilters.clarities.size +
+    advancedFilters.polishes.size +
+    advancedFilters.symmetries.size +
+    advancedFilters.fluorescences.size +
+    advancedFilters.certifications.size +
     (advancedFilters.price[0] !== minPrice || advancedFilters.price[1] !== maxPrice ? 1 : 0) +
     (advancedFilters.carat[0] !== minCarat || advancedFilters.carat[1] !== maxCarat ? 1 : 0)
   , [advancedFilters, minPrice, maxPrice, minCarat, maxCarat]);
@@ -235,7 +251,7 @@ export default function DiamondSearchPage() {
                     </SheetHeader>
                     <Separator />
                     <ScrollArea className="flex-grow my-4 pr-6">
-                      <Accordion type="multiple" defaultValue={['shape', 'price', 'carat']} className="w-full">
+                      <Accordion type="multiple" defaultValue={['shape', 'price', 'carat', 'cut', 'color', 'clarity']} className="w-full">
                         <AccordionItem value="shape">
                           <AccordionTrigger>Shape</AccordionTrigger>
                           <AccordionContent>
@@ -292,6 +308,46 @@ export default function DiamondSearchPage() {
                              <div className="grid grid-cols-4 gap-2">
                               {clarities.map(c => (
                                 <Button key={c} variant={tempFilters.clarities.has(c) ? 'secondary' : 'outline'} onClick={() => handleTempSetToggle('clarities', c)}>{c}</Button>
+                              ))}
+                            </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                         <AccordionItem value="polish">
+                          <AccordionTrigger>Polish</AccordionTrigger>
+                          <AccordionContent>
+                             <div className="grid grid-cols-3 gap-2">
+                              {polishes.map(p => (
+                                <Button key={p} variant={tempFilters.polishes.has(p) ? 'secondary' : 'outline'} onClick={() => handleTempSetToggle('polishes', p)}>{p}</Button>
+                              ))}
+                            </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                         <AccordionItem value="symmetry">
+                          <AccordionTrigger>Symmetry</AccordionTrigger>
+                          <AccordionContent>
+                             <div className="grid grid-cols-3 gap-2">
+                              {symmetries.map(s => (
+                                <Button key={s} variant={tempFilters.symmetries.has(s) ? 'secondary' : 'outline'} onClick={() => handleTempSetToggle('symmetries', s)}>{s}</Button>
+                              ))}
+                            </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                         <AccordionItem value="fluorescence">
+                          <AccordionTrigger>Fluorescence</AccordionTrigger>
+                          <AccordionContent>
+                             <div className="grid grid-cols-3 gap-2">
+                              {fluorescences.map(f => (
+                                <Button key={f} variant={tempFilters.fluorescences.has(f) ? 'secondary' : 'outline'} onClick={() => handleTempSetToggle('fluorescences', f)}>{f}</Button>
+                              ))}
+                            </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="certification">
+                          <AccordionTrigger>Certification</AccordionTrigger>
+                          <AccordionContent>
+                             <div className="grid grid-cols-3 gap-2">
+                              {certifications.map(c => (
+                                <Button key={c} variant={tempFilters.certifications.has(c) ? 'secondary' : 'outline'} onClick={() => handleTempSetToggle('certifications', c)}>{c}</Button>
                               ))}
                             </div>
                           </AccordionContent>
@@ -385,11 +441,11 @@ export default function DiamondSearchPage() {
                     </CardContent>
                     <div className="p-3 flex-grow flex flex-col">
                       <div className="text-xs text-muted-foreground mb-2">
-                        <span>IGI {diamond.igi}</span> • <span>Stock ID {diamond.stockId}</span>
+                        <span>{diamond.certification} {diamond.igi}</span> • <span>Stock ID {diamond.stockId}</span>
                       </div>
                       <p className="font-bold mb-1">{`${diamond.shape} ${diamond.carat.toFixed(2)}ct ${diamond.color} ${diamond.clarity} ${diamond.cut}`}</p>
                       <p className="text-muted-foreground text-xs mb-2">{diamond.measurements}</p>
-                      <p className="text-muted-foreground text-xs mb-3">{diamond.details}</p>
+                      <p className="text-muted-foreground text-xs mb-3">{`Polish: ${diamond.polish}, Symmetry: ${diamond.symmetry}, Fluorescence: ${diamond.fluorescence}`}</p>
                       <div className="flex flex-wrap gap-1 mb-3">
                         {diamond.tags.map(tag => <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>)}
                       </div>
@@ -460,7 +516,7 @@ export default function DiamondSearchPage() {
                           <TableCell>
                             <div className="font-bold">{`${diamond.shape} ${diamond.color} ${diamond.clarity}`}</div>
                             <div className="text-xs text-muted-foreground">Stock ID: {diamond.stockId}</div>
-                            <div className="text-xs text-muted-foreground">IGI: {diamond.igi}</div>
+                            <div className="text-xs text-muted-foreground">{diamond.certification}: {diamond.igi}</div>
                           </TableCell>
                           <TableCell>{diamond.cut}</TableCell>
                           <TableCell className="text-right">{diamond.carat.toFixed(2)}</TableCell>
