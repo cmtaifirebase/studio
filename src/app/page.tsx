@@ -22,6 +22,7 @@ import {
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 import { diamonds } from '@/lib/data';
+import type { Diamond } from '@/lib/data';
 import { useState, useMemo, useEffect } from 'react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -41,6 +42,7 @@ import {
 export default function DiamondSearchPage() {
   const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
   
+  const [activeTab, setActiveTab] = useState('natural');
   const [searchTerm, setSearchTerm] = useState('');
   const [simpleFilters, setSimpleFilters] = useState({
     hasPhotos: false,
@@ -53,22 +55,23 @@ export default function DiamondSearchPage() {
   const [selectedItems, setSelectedItems] = useState(new Set<number>());
 
   const { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat, polishes, symmetries, fluorescences, certifications } = useMemo(() => {
+    const relevantDiamonds = diamonds.filter(d => (activeTab === 'natural' && d.type === 'Natural') || (activeTab === 'lab' && d.type === 'Lab-Grown'));
     const shapes = ['Round', 'Princess', 'Cushion', 'Oval', 'Pear', 'Marquise', 'Emerald', 'Radiant', 'Heart', 'Asscher'];
     const cuts = ['Excellent', 'Very Good', 'Good', 'Fair', 'Poor'];
     const colors = ['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'];
     const clarities = ['FL', 'IF', 'VVS1', 'VVS2', 'VS1', 'VS2', 'SI1', 'SI2', 'I1', 'I2', 'I3'];
-    const prices = diamonds.map((d) => d.price);
-    const minPrice = Math.floor(Math.min(...prices));
-    const maxPrice = Math.ceil(Math.max(...prices));
-    const carats = diamonds.map((d) => d.carat);
-    const minCarat = Math.min(...carats);
-    const maxCarat = Math.max(...carats);
+    const prices = relevantDiamonds.map((d) => d.price);
+    const minPrice = Math.floor(Math.min(...prices, 0));
+    const maxPrice = Math.ceil(Math.max(...prices, 1000));
+    const carats = relevantDiamonds.map((d) => d.carat);
+    const minCarat = Math.min(...carats, 0);
+    const maxCarat = Math.max(...carats, 1);
     const polishes = ['Excellent', 'Very Good', 'Good', 'Fair'];
     const symmetries = ['Excellent', 'Very Good', 'Good', 'Fair'];
     const fluorescences = ['None', 'Faint', 'Medium', 'Strong', 'Very Strong'];
     const certifications = ['GIA', 'IGI', 'HRD', 'SGL'];
     return { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat, polishes, symmetries, fluorescences, certifications };
-  }, []);
+  }, [activeTab]);
 
   const defaultAdvancedFilters = useMemo(() => ({
     shapes: new Set<string>(),
@@ -84,6 +87,11 @@ export default function DiamondSearchPage() {
   }), [minPrice, maxPrice, minCarat, maxCarat]);
 
   const [advancedFilters, setAdvancedFilters] = useState(defaultAdvancedFilters);
+
+   useEffect(() => {
+    setAdvancedFilters(defaultAdvancedFilters);
+  }, [defaultAdvancedFilters]);
+
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
@@ -124,7 +132,13 @@ export default function DiamondSearchPage() {
   };
   
   const filteredDiamonds = useMemo(() => {
-    return diamonds.filter(diamond => {
+    return diamonds.filter((diamond: Diamond) => {
+      const matchesTab = 
+        (activeTab === 'natural' && diamond.type === 'Natural') ||
+        (activeTab === 'lab' && diamond.type === 'Lab-Grown');
+
+      if (!matchesTab) return false;
+
       const searchTermLower = searchTerm.toLowerCase();
       const matchesSearch = 
         diamond.stockId.toLowerCase().includes(searchTermLower) ||
@@ -150,12 +164,12 @@ export default function DiamondSearchPage() {
 
       return matchesSearch && matchesSimpleFilters && matchesAdvancedFilters;
     });
-  }, [searchTerm, simpleFilters, advancedFilters]);
+  }, [searchTerm, simpleFilters, advancedFilters, activeTab, diamonds]);
 
   // When filters change, we should clear the selection
   useEffect(() => {
     setSelectedItems(new Set());
-  }, [searchTerm, simpleFilters, advancedFilters]);
+  }, [searchTerm, simpleFilters, advancedFilters, activeTab]);
 
   const activeFilterCount = useMemo(() =>
     Object.values(simpleFilters).filter(Boolean).length +
@@ -194,21 +208,22 @@ export default function DiamondSearchPage() {
   const areAllSelected = filteredDiamonds.length > 0 && selectedItems.size === filteredDiamonds.length;
   const isIndeterminate = selectedItems.size > 0 && selectedItems.size < filteredDiamonds.length;
 
+  const tabTitle = activeTab === 'natural' ? 'Natural diamonds' : activeTab === 'lab' ? 'Lab-grown diamonds' : 'Gemstones';
 
   return (
     <>
       <div className="bg-background">
         <div className="container mx-auto py-6 px-4">
-          <Tabs defaultValue="natural">
+          <Tabs defaultValue="natural" onValueChange={setActiveTab} value={activeTab}>
             <TabsList className="bg-transparent p-0 border-b border-border rounded-none">
               <TabsTrigger value="natural" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">Natural diamonds</TabsTrigger>
               <TabsTrigger value="lab" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">Lab-grown diamonds</TabsTrigger>
               <TabsTrigger value="gemstones" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">Gemstones <Badge variant="outline" className="ml-2">New!</Badge></TabsTrigger>
             </TabsList>
-            <TabsContent value="natural" className="mt-6">
+            <TabsContent value={activeTab} className="mt-6">
               <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-6">
                 <div>
-                  <h1 className="text-2xl font-bold">Natural diamonds</h1>
+                  <h1 className="text-2xl font-bold">{tabTitle}</h1>
                   <p className="text-muted-foreground">{filteredDiamonds.length.toLocaleString()} results</p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -545,8 +560,6 @@ export default function DiamondSearchPage() {
                 </Card>
               )}
             </TabsContent>
-            <TabsContent value="lab">Lab-grown diamonds content goes here.</TabsContent>
-            <TabsContent value="gemstones">Gemstones content goes here.</TabsContent>
           </Tabs>
         </div>
       </div>
