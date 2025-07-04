@@ -9,9 +9,11 @@ import { Separator } from '@/components/ui/separator';
 import { Trash2, ShoppingCart } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useCurrency } from '@/context/CurrencyContext';
 
 export default function CartPage() {
   const { cartItems, removeFromCart } = useAppContext();
+  const { formatPrice } = useCurrency();
   const cartDiamonds = diamonds.filter(d => cartItems.has(d.id));
 
   const subtotal = cartDiamonds.reduce((acc, item) => acc + item.price, 0);
@@ -40,7 +42,7 @@ export default function CartPage() {
                         <p className="text-sm text-muted-foreground">Stock ID: {diamond.stockId}</p>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold">${diamond.price.toLocaleString()}</p>
+                        <p className="font-semibold">{formatPrice(diamond.price)}</p>
                         <Button
                           variant="ghost"
                           size="sm"
@@ -65,7 +67,7 @@ export default function CartPage() {
               <CardContent className="space-y-4">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span>${subtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <span>{formatPrice(subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Taxes & Fees</span>
@@ -74,7 +76,7 @@ export default function CartPage() {
                 <Separator />
                 <div className="flex justify-between font-bold text-lg">
                   <span>Estimated Total</span>
-                  <span>${subtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <span>{formatPrice(subtotal)}</span>
                 </div>
               </CardContent>
               <CardFooter>

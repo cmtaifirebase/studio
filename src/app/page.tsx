@@ -41,10 +41,12 @@ import {
 } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useLanguage } from '@/context/LanguageContext';
+import { useCurrency } from '@/context/CurrencyContext';
 
 export default function DiamondSearchPage() {
   const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
   const { t } = useLanguage();
+  const { formatPrice } = useCurrency();
   
   const [activeTab, setActiveTab] = useState('natural');
   const [searchTerm, setSearchTerm] = useState('');
@@ -600,7 +602,7 @@ export default function DiamondSearchPage() {
                           <label htmlFor={`returnable-${diamond.id}`}>Add returnable option</label>
                         </div>
                         <div className="flex items-baseline gap-2 mb-3">
-                           <div className="text-lg font-bold">${diamond.price.toLocaleString()}</div>
+                           <div className="text-lg font-bold">{formatPrice(diamond.price)}</div>
                            <Badge className="bg-accent/20 text-accent hover:bg-accent/30">-{diamond.discount.toFixed(2)}%</Badge>
                         </div>
                         <Button 
@@ -668,7 +670,7 @@ export default function DiamondSearchPage() {
                             </TableCell>
                             <TableCell>{diamond.cut}</TableCell>
                             <TableCell className="text-right">{diamond.carat.toFixed(2)}</TableCell>
-                            <TableCell className="text-right font-bold">${diamond.price.toLocaleString()}</TableCell>
+                            <TableCell className="text-right font-bold">{formatPrice(diamond.price)}</TableCell>
                             <TableCell>
                               <div className="flex items-center justify-center gap-1">
                                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleLike(diamond.id)}>

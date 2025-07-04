@@ -20,6 +20,7 @@ import {
 import { MoreHorizontal, FileText, Truck, CheckCircle, XCircle } from 'lucide-react';
 import Image from 'next/image';
 import { initialInventory } from '@/lib/inventoryData';
+import { useCurrency } from '@/context/CurrencyContext';
 
 const orders = [
   { id: 'ORD-001', productId: 'RNG-001', customer: 'John Doe', date: '2023-10-26', status: 'Pending', total: 12500 },
@@ -32,6 +33,8 @@ const orders = [
 const productMap = new Map(initialInventory.map(item => [item.id, item]));
 
 export default function OrdersPage() {
+  const { formatPrice } = useCurrency();
+  
   const getStatusVariant = (status: string) => {
     switch (status) {
       case 'Pending': return 'default';
@@ -85,7 +88,7 @@ export default function OrdersPage() {
                 <TableCell>
                   <Badge variant={getStatusVariant(order.status) as any}>{order.status}</Badge>
                 </TableCell>
-                <TableCell className="text-right">${order.total.toLocaleString()}</TableCell>
+                <TableCell className="text-right">{formatPrice(order.total)}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>

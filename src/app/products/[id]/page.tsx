@@ -13,6 +13,7 @@ import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { useCurrency } from '@/context/CurrencyContext';
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -20,6 +21,7 @@ export default function ProductDetailPage() {
   const diamond = diamonds.find(d => d.id === parseInt(id as string, 10));
 
   const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
+  const { formatPrice } = useCurrency();
 
   if (!diamond) {
     return (
@@ -102,7 +104,7 @@ export default function ProductDetailPage() {
             <p className="text-sm text-muted-foreground mb-4">Stock ID: {diamond.stockId} | Certified by {diamond.certification}</p>
 
             <div className="flex items-baseline gap-3 mb-6">
-                <span className="text-4xl font-bold">${diamond.price.toLocaleString()}</span>
+                <span className="text-4xl font-bold">{formatPrice(diamond.price)}</span>
                  <Badge className="bg-accent/20 text-accent hover:bg-accent/30 text-base">-{diamond.discount.toFixed(2)}%</Badge>
             </div>
 

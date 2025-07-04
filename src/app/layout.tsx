@@ -5,6 +5,7 @@ import Header from '@/components/header';
 import { cn } from '@/lib/utils';
 import { AppProvider } from '@/context/AppContext';
 import { LanguageProvider } from '@/context/LanguageContext';
+import { CurrencyProvider } from '@/context/CurrencyContext';
 import LiveChat from '@/components/live-chat';
 
 export const metadata: Metadata = {
@@ -27,10 +28,12 @@ export default function RootLayout({
       <body className={cn('font-body antialiased min-h-screen flex flex-col')}>
         <LanguageProvider>
           <AppProvider>
-            <Header />
-            <main className="flex-grow">{children}</main>
-            <LiveChat />
-            <Toaster />
+            <CurrencyProvider>
+              <Header />
+              <main className="flex-grow">{children}</main>
+              <LiveChat />
+              <Toaster />
+            </CurrencyProvider>
           </AppProvider>
         </LanguageProvider>
       </body>

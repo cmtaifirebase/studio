@@ -38,10 +38,12 @@ import {
 } from '@/lib/inventoryData';
 import { Separator } from '@/components/ui/separator';
 import { createProductDetails } from '@/ai/flows/create-product-flow';
+import { useCurrency } from '@/context/CurrencyContext';
 
 
 export default function InventoryPage() {
   const { toast } = useToast();
+  const { formatPrice } = useCurrency();
   const [inventory, setInventory] = useState(initialInventory);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [newProduct, setNewProduct] = useState({
@@ -272,7 +274,7 @@ export default function InventoryPage() {
                 <TableCell>{item.jewelry_type}</TableCell>
                 <TableCell>{item.metal}</TableCell>
                 <TableCell>{`${item.diamond_shape} ${item.diamond_carat.toFixed(2)}ct`}</TableCell>
-                <TableCell className="text-right">${item.price.toLocaleString()}</TableCell>
+                <TableCell className="text-right">{formatPrice(item.price)}</TableCell>
                 <TableCell className="text-right">{item.stock}</TableCell>
                 <TableCell className="text-right">
                   <div className="flex gap-2 justify-end">

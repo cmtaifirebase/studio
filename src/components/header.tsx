@@ -21,6 +21,7 @@ import { diamonds } from '@/lib/data';
 import Image from 'next/image';
 import { ScrollArea } from './ui/scroll-area';
 import { useLanguage } from '@/context/LanguageContext';
+import { useCurrency } from '@/context/CurrencyContext';
 
 const solutions = [
   {
@@ -49,34 +50,11 @@ const solutions = [
   },
 ];
 
-const currencies = [
-  { code: 'USD', name: 'United States Dollar' },
-  { code: 'EUR', name: 'Euro' },
-  { code: 'JPY', name: 'Japanese Yen' },
-  { code: 'GBP', name: 'British Pound Sterling' },
-  { code: 'AUD', name: 'Australian Dollar' },
-  { code: 'CAD', name: 'Canadian Dollar' },
-  { code: 'CHF', name: 'Swiss Franc' },
-  { code: 'CNY', name: 'Chinese Yuan' },
-  { code: 'SEK', name: 'Swedish Krona' },
-  { code: 'NZD', name: 'New Zealand Dollar' },
-  { code: 'MXN', name: 'Mexican Peso' },
-  { code: 'SGD', name: 'Singapore Dollar' },
-  { code: 'HKD', name: 'Hong Kong Dollar' },
-  { code: 'NOK', name: 'Norwegian Krone' },
-  { code: 'KRW', name: 'South Korean Won' },
-  { code: 'TRY', name: 'Turkish Lira' },
-  { code: 'RUB', name: 'Russian Ruble' },
-  { code: 'INR', name: 'Indian Rupee' },
-  { code: 'BRL', name: 'Brazilian Real' },
-  { code: 'ZAR', name: 'South African Rand' },
-  { code: 'DKK', name: 'Danish Krone' },
-];
-
 
 export default function Header() {
   const { cartItems, toggleChat, user, isLoadingAuth, logout, likedItems } = useAppContext();
   const { language, setLanguage, t, supportedLanguages } = useLanguage();
+  const { currency, setCurrency, formatPrice, supportedCurrencies } = useCurrency();
   const { toast } = useToast();
   const likedDiamonds = diamonds.filter(d => likedItems.has(d.id));
   
@@ -170,14 +148,14 @@ export default function Header() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost">
-                  {t('header.currency')}
+                  {currency}
                   <ChevronDown className="ml-1" />
                 </Button>
               </DropdownMenuTrigger>
                <DropdownMenuContent>
                 <ScrollArea className="h-72 w-56">
-                  {currencies.map((currency) => (
-                     <DropdownMenuItem key={currency.code}>{`${currency.code} - ${currency.name}`}</DropdownMenuItem>
+                  {supportedCurrencies.map((c) => (
+                     <DropdownMenuItem key={c.code} onClick={() => setCurrency(c.code)}>{`${c.code} - ${c.name}`}</DropdownMenuItem>
                   ))}
                 </ScrollArea>
               </DropdownMenuContent>
@@ -215,7 +193,7 @@ export default function Header() {
                             />
                             <div className="text-xs flex-grow">
                               <p className="font-semibold">{`${diamond.shape} ${diamond.carat.toFixed(2)}ct ${diamond.color} ${diamond.clarity}`}</p>
-                              <p className="text-muted-foreground">${diamond.price.toLocaleString()}</p>
+                              <p className="text-muted-foreground">{formatPrice(diamond.price)}</p>
                             </div>
                           </Link>
                         </DropdownMenuItem>
