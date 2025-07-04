@@ -4,7 +4,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils';
 import { diamonds } from '@/lib/data';
 import type { Diamond } from '@/lib/data';
 import { useState, useMemo, useEffect } from 'react';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from '@/components/ui/sheet';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
@@ -88,6 +88,8 @@ export default function DiamondSearchPage() {
   }), [minPrice, maxPrice, minCarat, maxCarat]);
 
   const [advancedFilters, setAdvancedFilters] = useState(defaultAdvancedFilters);
+  const [tempAdvancedFilters, setTempAdvancedFilters] = useState(defaultAdvancedFilters);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
    useEffect(() => {
     setAdvancedFilters(defaultAdvancedFilters);
@@ -105,12 +107,12 @@ export default function DiamondSearchPage() {
     }));
   };
   
-  const handleAdvancedFilterChange = <K extends keyof typeof advancedFilters, V>(key: K, value: V) => {
-    setAdvancedFilters(prev => ({ ...prev, [key]: value }));
+  const handleTempAdvancedFilterChange = <K extends keyof typeof advancedFilters, V>(key: K, value: V) => {
+    setTempAdvancedFilters(prev => ({ ...prev, [key]: value }));
   };
   
-  const handleAdvancedSetToggle = (key: 'shapes' | 'cuts' | 'colors' | 'clarities' | 'polishes' | 'symmetries' | 'fluorescences' | 'certifications', value: string) => {
-    setAdvancedFilters(prev => {
+  const handleTempSetToggle = (key: 'shapes' | 'cuts' | 'colors' | 'clarities' | 'polishes' | 'symmetries' | 'fluorescences' | 'certifications', value: string) => {
+    setTempAdvancedFilters(prev => {
       const newSet = new Set(prev[key]);
       if (newSet.has(value)) {
         newSet.delete(value);
@@ -119,6 +121,22 @@ export default function DiamondSearchPage() {
       }
       return { ...prev, [key]: newSet };
     });
+  };
+
+  const handleApplyFilters = () => {
+    setAdvancedFilters(tempAdvancedFilters);
+    setIsSheetOpen(false);
+  };
+
+  const handleClearTempFilters = () => {
+    setTempAdvancedFilters(defaultAdvancedFilters);
+  }
+
+  const handleSheetOpenChange = (open: boolean) => {
+    if (open) {
+      setTempAdvancedFilters(advancedFilters);
+    }
+    setIsSheetOpen(open);
   };
 
   const resetFilters = () => {
@@ -247,18 +265,18 @@ export default function DiamondSearchPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 mb-6 p-4 border rounded-lg">
-                  <Sheet>
+                  <Sheet open={isSheetOpen} onOpenChange={handleSheetOpenChange}>
                     <SheetTrigger asChild>
                       <Button variant="outline">
-                        <Filter className="mr-2" /> All filters
+                        <Filter className="mr-2 h-4 w-4" /> All filters
                         {activeFilterCount > 0 && <Badge variant="secondary" className="ml-2 rounded-full px-2">{activeFilterCount}</Badge>}
                       </Button>
                     </SheetTrigger>
-                    <SheetContent className="flex flex-col">
+                    <SheetContent className="flex flex-col sm:max-w-md">
                       <SheetHeader>
                         <SheetTitle>All Filters</SheetTitle>
                         <SheetDescription>
-                          Your selections are applied in real-time.
+                          Select your desired filters and click apply.
                         </SheetDescription>
                       </SheetHeader>
                       <Separator />
@@ -269,7 +287,7 @@ export default function DiamondSearchPage() {
                             <AccordionContent>
                               <div className="grid grid-cols-3 gap-2">
                                 {shapes.map(s => (
-                                  <Button key={s} variant={advancedFilters.shapes.has(s) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('shapes', s)}>{s}</Button>
+                                  <Button key={s} variant={tempAdvancedFilters.shapes.has(s) ? 'default' : 'outline'} onClick={() => handleTempSetToggle('shapes', s)}>{s}</Button>
                                 ))}
                               </div>
                             </AccordionContent>
@@ -278,20 +296,20 @@ export default function DiamondSearchPage() {
                             <AccordionTrigger>Price</AccordionTrigger>
                             <AccordionContent>
                               <div className="flex justify-between text-sm mb-2">
-                                <span>${advancedFilters.price[0].toLocaleString()}</span>
-                                <span>${advancedFilters.price[1].toLocaleString()}</span>
+                                <span>${tempAdvancedFilters.price[0].toLocaleString()}</span>
+                                <span>${tempAdvancedFilters.price[1].toLocaleString()}</span>
                               </div>
-                              <Slider min={minPrice} max={maxPrice} step={100} value={advancedFilters.price} onValueChange={value => handleAdvancedFilterChange('price', value as [number, number])} />
+                              <Slider min={minPrice} max={maxPrice} step={100} value={tempAdvancedFilters.price} onValueChange={value => handleTempAdvancedFilterChange('price', value as [number, number])} />
                             </AccordionContent>
                           </AccordionItem>
                           <AccordionItem value="carat">
                             <AccordionTrigger>Carat</AccordionTrigger>
                             <AccordionContent>
                               <div className="flex justify-between text-sm mb-2">
-                                <span>{advancedFilters.carat[0].toFixed(2)} ct</span>
-                                <span>{advancedFilters.carat[1].toFixed(2)} ct</span>
+                                <span>{tempAdvancedFilters.carat[0].toFixed(2)} ct</span>
+                                <span>{tempAdvancedFilters.carat[1].toFixed(2)} ct</span>
                               </div>
-                              <Slider min={minCarat} max={maxCarat} step={0.01} value={advancedFilters.carat} onValueChange={value => handleAdvancedFilterChange('carat', value as [number, number])} />
+                              <Slider min={minCarat} max={maxCarat} step={0.01} value={tempAdvancedFilters.carat} onValueChange={value => handleTempAdvancedFilterChange('carat', value as [number, number])} />
                             </AccordionContent>
                           </AccordionItem>
                           <AccordionItem value="cut">
@@ -299,7 +317,7 @@ export default function DiamondSearchPage() {
                             <AccordionContent>
                                <div className="grid grid-cols-3 gap-2">
                                 {cuts.map(c => (
-                                  <Button key={c} variant={advancedFilters.cuts.has(c) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('cuts', c)}>{c}</Button>
+                                  <Button key={c} variant={tempAdvancedFilters.cuts.has(c) ? 'default' : 'outline'} onClick={() => handleTempSetToggle('cuts', c)}>{c}</Button>
                                 ))}
                               </div>
                             </AccordionContent>
@@ -309,7 +327,7 @@ export default function DiamondSearchPage() {
                             <AccordionContent>
                                <div className="grid grid-cols-4 gap-2">
                                 {colors.map(c => (
-                                  <Button key={c} variant={advancedFilters.colors.has(c) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('colors', c)}>{c}</Button>
+                                  <Button key={c} variant={tempAdvancedFilters.colors.has(c) ? 'default' : 'outline'} onClick={() => handleTempSetToggle('colors', c)}>{c}</Button>
                                 ))}
                               </div>
                             </AccordionContent>
@@ -319,7 +337,7 @@ export default function DiamondSearchPage() {
                             <AccordionContent>
                                <div className="grid grid-cols-4 gap-2">
                                 {clarities.map(c => (
-                                  <Button key={c} variant={advancedFilters.clarities.has(c) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('clarities', c)}>{c}</Button>
+                                  <Button key={c} variant={tempAdvancedFilters.clarities.has(c) ? 'default' : 'outline'} onClick={() => handleTempSetToggle('clarities', c)}>{c}</Button>
                                 ))}
                               </div>
                             </AccordionContent>
@@ -329,7 +347,7 @@ export default function DiamondSearchPage() {
                             <AccordionContent>
                                <div className="grid grid-cols-3 gap-2">
                                 {polishes.map(p => (
-                                  <Button key={p} variant={advancedFilters.polishes.has(p) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('polishes', p)}>{p}</Button>
+                                  <Button key={p} variant={tempAdvancedFilters.polishes.has(p) ? 'default' : 'outline'} onClick={() => handleTempSetToggle('polishes', p)}>{p}</Button>
                                 ))}
                               </div>
                             </AccordionContent>
@@ -339,7 +357,7 @@ export default function DiamondSearchPage() {
                             <AccordionContent>
                                <div className="grid grid-cols-3 gap-2">
                                 {symmetries.map(s => (
-                                  <Button key={s} variant={advancedFilters.symmetries.has(s) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('symmetries', s)}>{s}</Button>
+                                  <Button key={s} variant={tempAdvancedFilters.symmetries.has(s) ? 'default' : 'outline'} onClick={() => handleTempSetToggle('symmetries', s)}>{s}</Button>
                                 ))}
                               </div>
                             </AccordionContent>
@@ -349,7 +367,7 @@ export default function DiamondSearchPage() {
                             <AccordionContent>
                                <div className="grid grid-cols-3 gap-2">
                                 {fluorescences.map(f => (
-                                  <Button key={f} variant={advancedFilters.fluorescences.has(f) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('fluorescences', f)}>{f}</Button>
+                                  <Button key={f} variant={tempAdvancedFilters.fluorescences.has(f) ? 'default' : 'outline'} onClick={() => handleTempSetToggle('fluorescences', f)}>{f}</Button>
                                 ))}
                               </div>
                             </AccordionContent>
@@ -359,13 +377,17 @@ export default function DiamondSearchPage() {
                             <AccordionContent>
                                <div className="grid grid-cols-3 gap-2">
                                 {certifications.map(c => (
-                                  <Button key={c} variant={advancedFilters.certifications.has(c) ? 'secondary' : 'outline'} onClick={() => handleAdvancedSetToggle('certifications', c)}>{c}</Button>
+                                  <Button key={c} variant={tempAdvancedFilters.certifications.has(c) ? 'default' : 'outline'} onClick={() => handleTempSetToggle('certifications', c)}>{c}</Button>
                                 ))}
                               </div>
                             </AccordionContent>
                           </AccordionItem>
                         </Accordion>
                       </ScrollArea>
+                      <SheetFooter className="p-4 border-t bg-background sticky bottom-0 flex-row gap-2">
+                        <Button variant="outline" className="flex-1" onClick={handleClearTempFilters}>Clear</Button>
+                        <Button className="flex-1" onClick={handleApplyFilters}>Apply Filters</Button>
+                      </SheetFooter>
                     </SheetContent>
                   </Sheet>
                   <div className="relative">
