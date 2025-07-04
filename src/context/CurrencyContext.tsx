@@ -15,6 +15,7 @@ const sampleExchangeRates: { [key: string]: number } = {
   'CNY': 7.25,
   'INR': 83.5,
   'AED': 3.67,
+  'SAR': 3.75,
   'SEK': 10.45,
   'NZD': 1.62,
   'MXN': 17.11,
@@ -31,9 +32,10 @@ const sampleExchangeRates: { [key: string]: number } = {
 
 const supportedCurrencies = [
   { code: 'USD', name: 'United States Dollar' },
+  { code: 'INR', name: 'Indian Rupee' },
   { code: 'EUR', name: 'Euro' },
-  { code: 'JPY', name: 'Japanese Yen' },
   { code: 'GBP', name: 'British Pound Sterling' },
+  { code: 'JPY', name: 'Japanese Yen' },
   { code: 'AUD', name: 'Australian Dollar' },
   { code: 'CAD', name: 'Canadian Dollar' },
   { code: 'CHF', name: 'Swiss Franc' },
@@ -47,11 +49,11 @@ const supportedCurrencies = [
   { code: 'KRW', name: 'South Korean Won' },
   { code: 'TRY', name: 'Turkish Lira' },
   { code: 'RUB', name: 'Russian Ruble' },
-  { code: 'INR', name: 'Indian Rupee' },
   { code: 'BRL', name: 'Brazilian Real' },
   { code: 'ZAR', name: 'South African Rand' },
   { code: 'DKK', name: 'Danish Krone' },
   { code: 'AED', name: 'United Arab Emirates Dirham' },
+  { code: 'SAR', name: 'Saudi Riyal' },
 ];
 
 
