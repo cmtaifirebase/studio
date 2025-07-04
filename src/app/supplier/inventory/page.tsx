@@ -24,7 +24,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Upload, Edit, Trash2 } from 'lucide-react';
+import { Upload, Edit, Trash2, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { 
@@ -36,6 +36,8 @@ import {
   certifications, 
   occasions 
 } from '@/lib/inventoryData';
+import { Separator } from '@/components/ui/separator';
+import { createProductDetails } from '@/ai/flows/create-product-flow';
 
 
 export default function InventoryPage() {
@@ -55,6 +57,8 @@ export default function InventoryPage() {
     description: '',
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [aiDescription, setAiDescription] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
@@ -70,6 +74,48 @@ export default function InventoryPage() {
       setImageFile(e.target.files[0]);
     }
   };
+
+  const handleGenerateDetails = async () => {
+    if (!aiDescription.trim()) {
+      toast({
+        variant: 'destructive',
+        title: 'Description is empty',
+        description: 'Please describe the product you want to create.',
+      });
+      return;
+    }
+    setIsGenerating(true);
+    try {
+      const result = await createProductDetails(aiDescription);
+      setNewProduct({
+        ...newProduct, // keep any existing fields like image
+        jewelry_type: result.jewelry_type || '',
+        metal_type: result.metal_type || '',
+        metal_purity: result.metal_purity || '',
+        diamond_shape: result.diamond_shape || '',
+        diamond_carat: result.diamond_carat || '',
+        price: result.price || '',
+        stock: result.stock || '',
+        occasion: result.occasion || '',
+        certification: result.certification || '',
+        description: result.description || '',
+      });
+      toast({
+        title: 'Details Generated!',
+        description: 'The product details have been filled in. Please review and save.',
+      });
+    } catch (error) {
+      console.error('AI generation failed:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Generation Failed',
+        description: 'Could not generate details from the description.',
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
 
   const handleAddProduct = (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,6 +141,7 @@ export default function InventoryPage() {
     // Reset form
     setNewProduct({ jewelry_type: '', metal_type: '', metal_purity: '', diamond_shape: '', diamond_carat: '', price: '', stock: '', occasion: '', certification: '', description: '' });
     setImageFile(null);
+    setAiDescription('');
     setIsDialogOpen(false);
   };
 
@@ -112,9 +159,29 @@ export default function InventoryPage() {
             <form onSubmit={handleAddProduct}>
               <DialogHeader>
                 <DialogTitle className="font-headline text-2xl">Add New Product</DialogTitle>
-                <DialogDescription>Fill in the details for your new jewelry product.</DialogDescription>
+                <DialogDescription>Fill in the details, or describe your product and let AI help.</DialogDescription>
               </DialogHeader>
-              <div className="grid gap-6 py-4 max-h-[70vh] overflow-y-auto pr-4">
+
+              <div className="py-4 space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="ai-description">Describe your product to generate details with AI</Label>
+                  <div className="flex gap-2">
+                    <Textarea 
+                      id="ai-description" 
+                      placeholder="e.g., A beautiful 1.5 carat oval diamond engagement ring in 18K white gold" 
+                      value={aiDescription}
+                      onChange={(e) => setAiDescription(e.target.value)}
+                      disabled={isGenerating}
+                    />
+                    <Button type="button" onClick={handleGenerateDetails} disabled={isGenerating}>
+                      {isGenerating ? 'Generating...' : <><Sparkles className="mr-2 h-4 w-4" /> Generate</>}
+                    </Button>
+                  </div>
+                </div>
+                <Separator />
+              </div>
+
+              <div className="grid gap-6 max-h-[50vh] overflow-y-auto pr-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="image">Product Image</Label>
@@ -173,7 +240,7 @@ export default function InventoryPage() {
                     </div>
                 </div>
               </div>
-              <DialogFooter className="mt-4">
+              <DialogFooter className="mt-4 pt-4 border-t">
                 <Button type="submit">Save Product</Button>
               </DialogFooter>
             </form>
@@ -181,7 +248,7 @@ export default function InventoryPage() {
         </Dialog>
       </div>
 
-      <div className="border rounded-lg">
+      <div className="border rounded-lg mt-6">
         <Table>
           <TableHeader>
             <TableRow>
