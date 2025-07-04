@@ -20,6 +20,7 @@ import { Skeleton } from './ui/skeleton';
 import { diamonds } from '@/lib/data';
 import Image from 'next/image';
 import { ScrollArea } from './ui/scroll-area';
+import { useLanguage } from '@/context/LanguageContext';
 
 const solutions = [
   {
@@ -46,12 +47,6 @@ const solutions = [
     title: 'Auction Mobile Apps',
     description: 'Run live auctions with advanced price controls',
   },
-];
-
-const languages = [
-  "English", "Español", "Français", "Deutsch", "中文 (Mandarin)", "日本語", 
-  "Русский", "Português", "العربية", "हिन्दी", "বাংলা", "Italiano", "Nederlands", 
-  "한국어", "Türkçe", "Tiếng Việt", "Polski", "Svenska", "Norsk", "Dansk", "Suomi"
 ];
 
 const currencies = [
@@ -81,8 +76,11 @@ const currencies = [
 
 export default function Header() {
   const { cartItems, toggleChat, user, isLoadingAuth, logout, likedItems } = useAppContext();
+  const { language, setLanguage, t, supportedLanguages } = useLanguage();
   const { toast } = useToast();
   const likedDiamonds = diamonds.filter(d => likedItems.has(d.id));
+  
+  const currentLanguageName = supportedLanguages.find(l => l.code === language)?.name || 'English';
 
   const handleShare = async () => {
     const shareData = {
@@ -136,7 +134,7 @@ export default function Header() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost">
-                  Solutions
+                  {t('header.solutions')}
                   <ChevronDown className="ml-1 h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -156,14 +154,14 @@ export default function Header() {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost">
                   <Globe className="mr-1" />
-                  English
+                  {currentLanguageName}
                   <ChevronDown className="ml-1" />
                 </Button>
               </DropdownMenuTrigger>
                <DropdownMenuContent>
                 <ScrollArea className="h-72 w-48">
-                  {languages.map((lang) => (
-                    <DropdownMenuItem key={lang}>{lang}</DropdownMenuItem>
+                  {supportedLanguages.map((lang) => (
+                    <DropdownMenuItem key={lang.code} onClick={() => setLanguage(lang.code)}>{lang.name}</DropdownMenuItem>
                   ))}
                 </ScrollArea>
               </DropdownMenuContent>
@@ -172,7 +170,7 @@ export default function Header() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost">
-                  USD
+                  {t('header.currency')}
                   <ChevronDown className="ml-1" />
                 </Button>
               </DropdownMenuTrigger>
@@ -199,7 +197,7 @@ export default function Header() {
                   </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-80">
-                <DropdownMenuLabel>Liked Items</DropdownMenuLabel>
+                <DropdownMenuLabel>{t('header.likedItems')}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {likedDiamonds.length > 0 ? (
                   <>
@@ -226,8 +224,8 @@ export default function Header() {
                   </>
                 ) : (
                   <div className="text-center text-sm text-muted-foreground py-4 px-2">
-                    <p>No liked items yet.</p>
-                    <p className="text-xs">Click the heart on a product to save it.</p>
+                    <p>{t('header.noLikedItems')}</p>
+                    <p className="text-xs">{t('header.noLikedItemsHint')}</p>
                   </div>
                 )}
               </DropdownMenuContent>
@@ -252,17 +250,17 @@ export default function Header() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                   <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                   <DropdownMenuLabel>{t('header.myAccount')}</DropdownMenuLabel>
                    <DropdownMenuItem asChild>
                     <Link href="/supplier/dashboard">
                       <LayoutDashboard className="mr-2 h-4 w-4" />
-                      <span>Supplier Portal</span>
+                      <span>{t('header.supplierPortal')}</span>
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={logout}>
                     <LogOut className="mr-2 h-4 w-4" />
-                    <span>Logout</span>
+                    <span>{t('header.logout')}</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -277,20 +275,20 @@ export default function Header() {
                    <DropdownMenuItem asChild>
                     <Link href="/login">
                       <LogIn className="mr-2 h-4 w-4" />
-                      <span>Login</span>
+                      <span>{t('header.login')}</span>
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/register">
                       <UserPlus className="mr-2 h-4 w-4" />
-                      <span>Register</span>
+                      <span>{t('header.register')}</span>
                     </Link>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
 
-            <Button onClick={toggleChat}>Live chat</Button>
+            <Button onClick={toggleChat}>{t('header.liveChat')}</Button>
           </div>
         </div>
       </div>

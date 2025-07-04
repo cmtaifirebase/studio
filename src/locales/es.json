@@ -1,0 +1,27 @@
+
+{
+  "header": {
+    "solutions": "Soluciones",
+    "language": "Español",
+    "currency": "USD",
+    "share": "Compartir",
+    "likedItems": "Artículos guardados",
+    "noLikedItems": "Aún no hay artículos guardados.",
+    "noLikedItemsHint": "Haz clic en el corazón de un producto para guardarlo.",
+    "myAccount": "Mi cuenta",
+    "supplierPortal": "Portal de proveedores",
+    "logout": "Cerrar sesión",
+    "login": "Iniciar sesión",
+    "register": "Registrarse",
+    "liveChat": "Chat en vivo"
+  },
+  "search": {
+    "naturalDiamonds": "Diamantes naturales",
+    "labGrownDiamonds": "Diamantes de laboratorio",
+    "gemstones": "Piedras preciosas",
+    "new": "¡Nuevo!",
+    "results": "resultados",
+    "sortRecent": "Ordenar: Agregados recientemente",
+    "savedSearches": "Búsquedas guardadas"
+  }
+}

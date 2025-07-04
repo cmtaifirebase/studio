@@ -40,9 +40,11 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function DiamondSearchPage() {
   const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
+  const { t } = useLanguage();
   
   const [activeTab, setActiveTab] = useState('natural');
   const [searchTerm, setSearchTerm] = useState('');
@@ -241,7 +243,7 @@ export default function DiamondSearchPage() {
   const areAllSelected = filteredDiamonds.length > 0 && selectedItems.size === filteredDiamonds.length;
   const isIndeterminate = selectedItems.size > 0 && selectedItems.size < filteredDiamonds.length;
 
-  const tabTitle = activeTab === 'natural' ? 'Natural diamonds' : activeTab === 'lab' ? 'Lab-grown diamonds' : 'Gemstones';
+  const tabTitle = activeTab === 'natural' ? t('search.naturalDiamonds') : activeTab === 'lab' ? t('search.labGrownDiamonds') : t('search.gemstones');
 
   return (
     <>
@@ -249,15 +251,15 @@ export default function DiamondSearchPage() {
         <div className="container mx-auto py-6 px-4">
           <Tabs defaultValue="natural" onValueChange={setActiveTab} value={activeTab}>
             <TabsList className="bg-transparent p-0 border-b border-border rounded-none">
-              <TabsTrigger value="natural" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">Natural diamonds</TabsTrigger>
-              <TabsTrigger value="lab" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">Lab-grown diamonds</TabsTrigger>
-              <TabsTrigger value="gemstones" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">Gemstones <Badge variant="outline" className="ml-2">New!</Badge></TabsTrigger>
+              <TabsTrigger value="natural" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">{t('search.naturalDiamonds')}</TabsTrigger>
+              <TabsTrigger value="lab" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">{t('search.labGrownDiamonds')}</TabsTrigger>
+              <TabsTrigger value="gemstones" className="data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">{t('search.gemstones')} <Badge variant="outline" className="ml-2">{t('search.new')}</Badge></TabsTrigger>
             </TabsList>
             <TabsContent value={activeTab} className="mt-6">
               <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-6">
                 <div>
                   <h1 className="text-2xl font-bold">{tabTitle}</h1>
-                  <p className="text-muted-foreground">{filteredDiamonds.length.toLocaleString()} results</p>
+                  <p className="text-muted-foreground">{filteredDiamonds.length.toLocaleString()} {t('search.results')}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Select defaultValue="recent">
@@ -265,14 +267,14 @@ export default function DiamondSearchPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="recent">Sort: Recently added</SelectItem>
+                      <SelectItem value="recent">{t('search.sortRecent')}</SelectItem>
                       <SelectItem value="price_asc">Price: Low to High</SelectItem>
                       <SelectItem value="price_desc">Price: High to Low</SelectItem>
                     </SelectContent>
                   </Select>
                   <Dialog open={isSavedSearchesOpen} onOpenChange={setIsSavedSearchesOpen}>
                     <DialogTrigger asChild>
-                      <Button variant="ghost">Saved searches</Button>
+                      <Button variant="ghost">{t('search.savedSearches')}</Button>
                     </DialogTrigger>
                     <DialogContent>
                       <DialogHeader>

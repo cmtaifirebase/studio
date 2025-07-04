@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/header';
 import { cn } from '@/lib/utils';
 import { AppProvider } from '@/context/AppContext';
+import { LanguageProvider } from '@/context/LanguageContext';
 import LiveChat from '@/components/live-chat';
 
 export const metadata: Metadata = {
@@ -24,12 +25,14 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn('font-body antialiased min-h-screen flex flex-col')}>
-        <AppProvider>
-          <Header />
-          <main className="flex-grow">{children}</main>
-          <LiveChat />
-          <Toaster />
-        </AppProvider>
+        <LanguageProvider>
+          <AppProvider>
+            <Header />
+            <main className="flex-grow">{children}</main>
+            <LiveChat />
+            <Toaster />
+          </AppProvider>
+        </LanguageProvider>
       </body>
     </html>
   );
