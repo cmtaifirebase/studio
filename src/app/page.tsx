@@ -39,6 +39,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 export default function DiamondSearchPage() {
   const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
@@ -55,6 +56,7 @@ export default function DiamondSearchPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [selectedItems, setSelectedItems] = useState(new Set<number>());
   const [hoveredCardId, setHoveredCardId] = useState<number | null>(null);
+  const [isSavedSearchesOpen, setIsSavedSearchesOpen] = useState(false);
 
   const { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat, polishes, symmetries, fluorescences, certifications } = useMemo(() => {
     const relevantDiamonds = diamonds.filter(d => (activeTab === 'natural' && d.type === 'Natural') || (activeTab === 'lab' && d.type === 'Lab-Grown'));
@@ -268,7 +270,22 @@ export default function DiamondSearchPage() {
                       <SelectItem value="price_desc">Price: High to Low</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Button variant="ghost">Saved searches</Button>
+                  <Dialog open={isSavedSearchesOpen} onOpenChange={setIsSavedSearchesOpen}>
+                    <DialogTrigger asChild>
+                      <Button variant="ghost">Saved searches</Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Saved Searches</DialogTitle>
+                        <DialogDescription>
+                          This feature is coming soon. You'll be able to save your filter settings and apply them later.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="py-4 text-center text-muted-foreground">
+                          <p>Your saved searches will appear here.</p>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                   <Button variant="ghost" onClick={() => setViewMode(prev => prev === 'grid' ? 'list' : 'grid')}>
                     {viewMode === 'grid' ? <List className="mr-2 h-4 w-4" /> : <Grid className="mr-2 h-4 w-4" />}
                     {viewMode === 'grid' ? 'List view' : 'Grid view'}
