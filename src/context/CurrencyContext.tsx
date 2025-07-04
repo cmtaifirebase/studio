@@ -30,6 +30,32 @@ const sampleExchangeRates: { [key: string]: number } = {
   'DKK': 6.88
 };
 
+const currencyToLocaleMap: { [key: string]: string } = {
+  'USD': 'en-US',
+  'INR': 'en-IN',
+  'EUR': 'de-DE', // Euro is used in many countries, de-DE is a safe bet for formatting
+  'GBP': 'en-GB',
+  'JPY': 'ja-JP',
+  'AUD': 'en-AU',
+  'CAD': 'en-CA',
+  'CHF': 'de-CH',
+  'CNY': 'zh-CN',
+  'SEK': 'sv-SE',
+  'NZD': 'en-NZ',
+  'MXN': 'es-MX',
+  'SGD': 'en-SG',
+  'HKD': 'en-HK',
+  'NOK': 'nb-NO',
+  'KRW': 'ko-KR',
+  'TRY': 'tr-TR',
+  'RUB': 'ru-RU',
+  'BRL': 'pt-BR',
+  'ZAR': 'en-ZA',
+  'DKK': 'da-DK',
+  'AED': 'ar-AE',
+  'SAR': 'ar-SA',
+};
+
 const supportedCurrencies = [
   { code: 'USD', name: 'United States Dollar' },
   { code: 'INR', name: 'Indian Rupee' },
@@ -96,9 +122,10 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
   const formatPrice = useCallback((priceInUsd: number): string => {
     const rate = rates[currency] || 1;
     const convertedPrice = priceInUsd * rate;
+    const locale = currencyToLocaleMap[currency] || 'en-US'; // Fallback to en-US
     
     try {
-        return new Intl.NumberFormat('en-US', {
+        return new Intl.NumberFormat(locale, {
             style: 'currency',
             currency: currency,
             minimumFractionDigits: 2,
