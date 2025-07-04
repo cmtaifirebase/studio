@@ -3,12 +3,12 @@ import { getAuth } from "firebase/auth";
 
 // TODO: Replace this with your actual Firebase project configuration from your Firebase project settings.
 const firebaseConfig = {
-  apiKey: "caratX",
-  authDomain: "rarediamonds",
-  projectId: "rarediamonds",
-  storageBucket: "your-app.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "RD121"
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
 };
 
 // Initialize Firebase
