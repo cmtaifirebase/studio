@@ -84,7 +84,7 @@ export default function LiveChat() {
                 <div key={index} className={cn("flex items-start gap-3", message.role === 'user' && "justify-end")}>
                   {message.role === 'assistant' && (
                     <Avatar className="h-8 w-8 flex-shrink-0 border">
-                      <AvatarFallback>RD</AvatarFallback>
+                      <AvatarFallback>D</AvatarFallback>
                     </Avatar>
                   )}
                   <div className={cn("p-3 rounded-lg max-w-xs text-sm",
@@ -102,7 +102,7 @@ export default function LiveChat() {
                {isLoading && (
                 <div className="flex items-start gap-3">
                   <Avatar className="h-8 w-8 flex-shrink-0 border">
-                    <AvatarFallback>RD</AvatarFallback>
+                    <AvatarFallback>D</AvatarFallback>
                   </Avatar>
                   <div className="bg-muted p-3 rounded-lg max-w-xs">
                      <Skeleton className="h-4 w-24" />
