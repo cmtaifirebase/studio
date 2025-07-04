@@ -96,11 +96,7 @@ export default function Header() {
   };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newTerm = e.target.value;
-    setHeaderSearchTerm(newTerm);
-    // Real-time search by updating URL query parameter
-    // This will navigate the user to the search page if they are elsewhere
-    router.push(`/?q=${encodeURIComponent(newTerm)}`, { scroll: false });
+    setHeaderSearchTerm(e.target.value);
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {

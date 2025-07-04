@@ -51,6 +51,7 @@ export default function DiamondSearchPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const searchTerm = searchParams.get('q') || '';
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
   
   const [activeTab, setActiveTab] = useState('natural');
   const [simpleFilters, setSimpleFilters] = useState({
@@ -102,13 +103,17 @@ export default function DiamondSearchPage() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
 
    useEffect(() => {
+    setLocalSearchTerm(searchTerm);
+  }, [searchTerm]);
+
+   useEffect(() => {
     setAdvancedFilters(defaultAdvancedFilters);
   }, [defaultAdvancedFilters]);
 
 
-  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newTerm = event.target.value;
-    router.push(`/?q=${encodeURIComponent(newTerm)}`, { scroll: false });
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    router.push(`/?q=${encodeURIComponent(localSearchTerm.trim())}`, { scroll: false });
   };
 
   const toggleSimpleFilter = (filterName: keyof typeof simpleFilters) => {
@@ -503,15 +508,15 @@ export default function DiamondSearchPage() {
                       </SheetFooter>
                     </SheetContent>
                   </Sheet>
-                  <div className="relative">
+                  <form onSubmit={handleSearchSubmit} className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
                       placeholder="Enter cert. number, Stock ID..." 
                       className="pl-9 w-64"
-                      value={searchTerm}
-                      onChange={handleSearchChange}
+                      value={localSearchTerm}
+                      onChange={(e) => setLocalSearchTerm(e.target.value)}
                     />
-                  </div>
+                  </form>
                   <Button 
                     variant={simpleFilters.hasPhotos ? 'secondary' : 'outline'} 
                     size="sm"
