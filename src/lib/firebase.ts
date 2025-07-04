@@ -3,7 +3,7 @@ import { getAuth } from "firebase/auth";
 
 // TODO: Replace this with your actual Firebase project configuration from your Firebase project settings.
 const firebaseConfig = {
-  apiKey: "rare@gmail.com",
+  apiKey: "caratX",
   authDomain: "rarediamonds",
   projectId: "rarediamonds",
   storageBucket: "your-app.appspot.com",
