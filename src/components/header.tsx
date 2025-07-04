@@ -21,8 +21,8 @@ import Image from 'next/image';
 import { ScrollArea } from './ui/scroll-area';
 import { useLanguage } from '@/context/LanguageContext';
 import { useCurrency } from '@/context/CurrencyContext';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 const solutions = [
   {
@@ -58,8 +58,13 @@ export default function Header() {
   const { currency, setCurrency, formatPrice, supportedCurrencies } = useCurrency();
   const { toast } = useToast();
   const likedDiamonds = diamonds.filter(d => likedItems.has(d.id));
-  const [headerSearchTerm, setHeaderSearchTerm] = useState('');
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const [headerSearchTerm, setHeaderSearchTerm] = useState(searchParams.get('q') || '');
+
+  useEffect(() => {
+    setHeaderSearchTerm(searchParams.get('q') || '');
+  }, [searchParams]);
   
   const currentLanguageName = supportedLanguages.find(l => l.code === language)?.name || 'English';
 
@@ -89,6 +94,14 @@ export default function Header() {
     }
   };
 
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newTerm = e.target.value;
+    setHeaderSearchTerm(newTerm);
+    // Real-time search by updating URL query parameter
+    // This will navigate the user to the search page if they are elsewhere
+    router.push(`/?q=${encodeURIComponent(newTerm)}`, { scroll: false });
+  };
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     router.push(`/?q=${encodeURIComponent(headerSearchTerm.trim())}`);
@@ -114,10 +127,10 @@ export default function Header() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search all diamonds..."
+                  placeholder="Search by ID, shape, color, clarity..."
                   className="pl-9"
                   value={headerSearchTerm}
-                  onChange={(e) => setHeaderSearchTerm(e.target.value)}
+                  onChange={handleSearchChange}
                 />
               </div>
             </form>

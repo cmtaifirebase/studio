@@ -41,17 +41,17 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useLanguage } from '@/context/LanguageContext';
 import { useCurrency } from '@/context/CurrencyContext';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 
 export default function DiamondSearchPage() {
   const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
   const { t } = useLanguage();
   const { formatPrice } = useCurrency();
   const searchParams = useSearchParams();
-  const querySearchTerm = searchParams.get('q');
+  const router = useRouter();
+  const searchTerm = searchParams.get('q') || '';
   
   const [activeTab, setActiveTab] = useState('natural');
-  const [searchTerm, setSearchTerm] = useState('');
   const [simpleFilters, setSimpleFilters] = useState({
     hasPhotos: false,
     hasVideos: false,
@@ -63,13 +63,6 @@ export default function DiamondSearchPage() {
   const [selectedItems, setSelectedItems] = useState(new Set<number>());
   const [hoveredCardId, setHoveredCardId] = useState<number | null>(null);
   const [isSavedSearchesOpen, setIsSavedSearchesOpen] = useState(false);
-
-  useEffect(() => {
-    // Sync search term from URL query param 'q'
-    if (querySearchTerm !== null) {
-      setSearchTerm(querySearchTerm);
-    }
-  }, [querySearchTerm]);
 
   const { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat, polishes, symmetries, fluorescences, certifications } = useMemo(() => {
     const relevantDiamonds = diamonds.filter(d => (activeTab === 'natural' && d.type === 'Natural') || (activeTab === 'lab' && d.type === 'Lab-Grown'));
@@ -113,7 +106,8 @@ export default function DiamondSearchPage() {
 
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(event.target.value);
+    const newTerm = event.target.value;
+    router.push(`/?q=${encodeURIComponent(newTerm)}`, { scroll: false });
   };
 
   const toggleSimpleFilter = (filterName: keyof typeof simpleFilters) => {
@@ -163,7 +157,7 @@ export default function DiamondSearchPage() {
         returnable: false,
         myStockOnly: false,
     });
-    setSearchTerm('');
+    router.push('/', { scroll: false });
   };
   
   const filteredDiamonds = useMemo(() => {
@@ -174,10 +168,17 @@ export default function DiamondSearchPage() {
 
       if (!matchesTab) return false;
 
-      const searchTermLower = searchTerm.toLowerCase();
-      const matchesSearch = 
+      const searchTermLower = searchTerm.toLowerCase().trim();
+      const matchesSearch = !searchTermLower ||
         diamond.stockId.toLowerCase().includes(searchTermLower) ||
-        diamond.igi.toLowerCase().includes(searchTermLower);
+        diamond.igi.toLowerCase().includes(searchTermLower) ||
+        diamond.shape.toLowerCase().includes(searchTermLower) ||
+        diamond.type.toLowerCase().includes(searchTermLower) ||
+        diamond.color.toLowerCase().includes(searchTermLower) ||
+        String(diamond.carat).includes(searchTermLower) ||
+        diamond.clarity.toLowerCase().includes(searchTermLower) ||
+        diamond.cut.toLowerCase().includes(searchTermLower) ||
+        diamond.certification.toLowerCase().includes(searchTermLower);
 
       const matchesSimpleFilters =
         (!simpleFilters.hasPhotos || !!diamond.image) &&
@@ -538,7 +539,7 @@ export default function DiamondSearchPage() {
                   >
                     My stock only
                   </Button>
-                   {activeFilterCount > 0 && <Button variant="ghost" size="sm" onClick={resetFilters}>Clear All Filters</Button>}
+                   {(activeFilterCount > 0 || searchTerm) && <Button variant="ghost" size="sm" onClick={resetFilters}>Clear All Filters</Button>}
               </div>
 
 
