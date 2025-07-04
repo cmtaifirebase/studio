@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -22,6 +21,8 @@ import Image from 'next/image';
 import { ScrollArea } from './ui/scroll-area';
 import { useLanguage } from '@/context/LanguageContext';
 import { useCurrency } from '@/context/CurrencyContext';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 const solutions = [
   {
@@ -57,6 +58,8 @@ export default function Header() {
   const { currency, setCurrency, formatPrice, supportedCurrencies } = useCurrency();
   const { toast } = useToast();
   const likedDiamonds = diamonds.filter(d => likedItems.has(d.id));
+  const [headerSearchTerm, setHeaderSearchTerm] = useState('');
+  const router = useRouter();
   
   const currentLanguageName = supportedLanguages.find(l => l.code === language)?.name || 'English';
 
@@ -86,6 +89,11 @@ export default function Header() {
     }
   };
 
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    router.push(`/?q=${encodeURIComponent(headerSearchTerm.trim())}`);
+  };
+
 
   return (
     <header className="bg-card border-b sticky top-0 z-50">
@@ -102,10 +110,17 @@ export default function Header() {
           </div>
           
           <div className="flex-1 max-w-xl mx-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search all diamonds..." className="pl-9" />
-            </div>
+            <form onSubmit={handleSearchSubmit}>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search all diamonds..."
+                  className="pl-9"
+                  value={headerSearchTerm}
+                  onChange={(e) => setHeaderSearchTerm(e.target.value)}
+                />
+              </div>
+            </form>
           </div>
 
           <div className="hidden md:flex items-center gap-2">

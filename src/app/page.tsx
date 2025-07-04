@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -42,11 +41,14 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useLanguage } from '@/context/LanguageContext';
 import { useCurrency } from '@/context/CurrencyContext';
+import { useSearchParams } from 'next/navigation';
 
 export default function DiamondSearchPage() {
   const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
   const { t } = useLanguage();
   const { formatPrice } = useCurrency();
+  const searchParams = useSearchParams();
+  const querySearchTerm = searchParams.get('q');
   
   const [activeTab, setActiveTab] = useState('natural');
   const [searchTerm, setSearchTerm] = useState('');
@@ -61,6 +63,13 @@ export default function DiamondSearchPage() {
   const [selectedItems, setSelectedItems] = useState(new Set<number>());
   const [hoveredCardId, setHoveredCardId] = useState<number | null>(null);
   const [isSavedSearchesOpen, setIsSavedSearchesOpen] = useState(false);
+
+  useEffect(() => {
+    // Sync search term from URL query param 'q'
+    if (querySearchTerm !== null) {
+      setSearchTerm(querySearchTerm);
+    }
+  }, [querySearchTerm]);
 
   const { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat, polishes, symmetries, fluorescences, certifications } = useMemo(() => {
     const relevantDiamonds = diamonds.filter(d => (activeTab === 'natural' && d.type === 'Natural') || (activeTab === 'lab' && d.type === 'Lab-Grown'));
