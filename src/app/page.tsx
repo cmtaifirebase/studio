@@ -54,6 +54,7 @@ export default function DiamondSearchPage() {
 
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [selectedItems, setSelectedItems] = useState(new Set<number>());
+  const [hoveredCardId, setHoveredCardId] = useState<number | null>(null);
 
   const { shapes, cuts, colors, clarities, minPrice, maxPrice, minCarat, maxCarat, polishes, symmetries, fluorescences, certifications } = useMemo(() => {
     const relevantDiamonds = diamonds.filter(d => (activeTab === 'natural' && d.type === 'Natural') || (activeTab === 'lab' && d.type === 'Lab-Grown'));
@@ -456,17 +457,30 @@ export default function DiamondSearchPage() {
                           <Button variant="ghost" size="icon" className="h-8 w-8"><Download className="w-4 h-4" /></Button>
                         </div>
                       </div>
-                      <CardContent className="p-0">
-                        <Link href={`/products/${diamond.id}`}>
-                            <Image
-                              src={diamond.image}
-                              alt={diamond.shape}
-                              width={300}
-                              height={300}
-                              className="w-full object-cover aspect-square group-hover:scale-105 transition-transform duration-300"
-                              data-ai-hint={diamond.hint}
-                            />
-                        </Link>
+                      <CardContent
+                        className="p-0"
+                        onMouseEnter={() => diamond.videoUrl && setHoveredCardId(diamond.id)}
+                        onMouseLeave={() => setHoveredCardId(null)}
+                      >
+                        {hoveredCardId === diamond.id && diamond.videoUrl ? (
+                          <iframe
+                            src={`${diamond.videoUrl}${diamond.videoUrl.includes('?') ? '&' : '?'}autoplay=1&autospin=1&sound=0`}
+                            className="w-full object-cover aspect-square border-0"
+                            allow="autoplay; fullscreen"
+                            sandbox="allow-scripts allow-same-origin"
+                          />
+                        ) : (
+                          <Link href={`/products/${diamond.id}`}>
+                              <Image
+                                src={diamond.image}
+                                alt={diamond.shape}
+                                width={300}
+                                height={300}
+                                className="w-full object-cover aspect-square group-hover:scale-105 transition-transform duration-300"
+                                data-ai-hint={diamond.hint}
+                              />
+                          </Link>
+                        )}
                       </CardContent>
                       <div className="p-3 flex-grow flex flex-col">
                         <div className="text-xs text-muted-foreground mb-2">

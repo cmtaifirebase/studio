@@ -12,6 +12,7 @@ import { Heart, ShoppingCart, ShieldCheck, Truck, Undo2 } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -55,15 +56,40 @@ export default function ProductDetailPage() {
           {/* Left Column: Image Gallery */}
           <div>
             <Card>
-              <CardContent className="p-4">
-                 <Image
-                    src={diamond.image}
-                    alt={`${diamond.shape} diamond`}
-                    width={600}
-                    height={600}
-                    className="w-full rounded-lg object-cover aspect-square"
-                    data-ai-hint={diamond.hint}
-                  />
+              <CardContent className="p-2 sm:p-4">
+                 <Carousel className="w-full">
+                    <CarouselContent>
+                      <CarouselItem>
+                        <Image
+                          src={diamond.image}
+                          alt={`${diamond.shape} diamond`}
+                          width={600}
+                          height={600}
+                          className="w-full rounded-lg object-cover aspect-square"
+                          data-ai-hint={diamond.hint}
+                        />
+                      </CarouselItem>
+                      {diamond.videoUrl && (
+                        <CarouselItem>
+                          <div className="aspect-square w-full h-full bg-black rounded-lg">
+                            <iframe
+                              src={diamond.videoUrl}
+                              title="Diamond Video"
+                              className="w-full h-full border-0 rounded-lg"
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                              allowFullScreen
+                            />
+                          </div>
+                        </CarouselItem>
+                      )}
+                    </CarouselContent>
+                    {diamond.videoUrl && (
+                      <>
+                        <CarouselPrevious className="absolute left-2" />
+                        <CarouselNext className="absolute right-2" />
+                      </>
+                    )}
+                  </Carousel>
               </CardContent>
             </Card>
           </div>
