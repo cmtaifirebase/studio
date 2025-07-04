@@ -225,6 +225,17 @@ export default function DiamondSearchPage() {
     });
   };
 
+  const caratRanges = [
+    { label: '0-0.49', range: [0, 0.49] as [number, number] },
+    { label: '0.50-0.99', range: [0.5, 0.99] as [number, number] },
+    { label: '1.00-1.49', range: [1.0, 1.49] as [number, number] },
+    { label: '1.50-1.99', range: [1.5, 1.99] as [number, number] },
+    { label: '2.00-2.99', range: [2.0, 2.99] as [number, number] },
+    { label: '3.00-3.99', range: [3.0, 3.99] as [number, number] },
+    { label: '4.00-4.99', range: [4.0, 4.99] as [number, number] },
+    { label: '5.00+', range: [5.0, maxCarat] as [number, number] },
+  ];
+
   const areAllSelected = filteredDiamonds.length > 0 && selectedItems.size === filteredDiamonds.length;
   const isIndeterminate = selectedItems.size > 0 && selectedItems.size < filteredDiamonds.length;
 
@@ -296,9 +307,40 @@ export default function DiamondSearchPage() {
                           <AccordionItem value="price">
                             <AccordionTrigger>Price</AccordionTrigger>
                             <AccordionContent>
-                              <div className="flex justify-between text-sm mb-2">
-                                <span>${tempAdvancedFilters.price[0].toLocaleString()}</span>
-                                <span>${tempAdvancedFilters.price[1].toLocaleString()}</span>
+                               <div className="flex items-center gap-2 mb-4">
+                                <div className="relative w-full">
+                                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">$</span>
+                                  <Input
+                                    type="number"
+                                    placeholder={minPrice.toLocaleString()}
+                                    value={tempAdvancedFilters.price[0]}
+                                    onChange={(e) => {
+                                      const minVal = parseInt(e.target.value, 10);
+                                      const currentMax = tempAdvancedFilters.price[1];
+                                      const newMin = isNaN(minVal) ? minPrice : minVal;
+                                      const newMax = newMin > currentMax ? newMin : currentMax;
+                                      handleTempAdvancedFilterChange('price', [newMin, newMax]);
+                                    }}
+                                    className="pl-6"
+                                  />
+                                </div>
+                                <span className="text-muted-foreground">-</span>
+                                <div className="relative w-full">
+                                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">$</span>
+                                  <Input
+                                    type="number"
+                                    placeholder={maxPrice.toLocaleString()}
+                                    value={tempAdvancedFilters.price[1]}
+                                    onChange={(e) => {
+                                      const maxVal = parseInt(e.target.value, 10);
+                                      const currentMin = tempAdvancedFilters.price[0];
+                                      const newMax = isNaN(maxVal) ? maxPrice : maxVal;
+                                      const newMin = newMax < currentMin ? newMax : currentMin;
+                                      handleTempAdvancedFilterChange('price', [newMin, newMax]);
+                                    }}
+                                    className="pl-6"
+                                  />
+                                </div>
                               </div>
                               <Slider min={minPrice} max={maxPrice} step={100} value={tempAdvancedFilters.price} onValueChange={value => handleTempAdvancedFilterChange('price', value as [number, number])} />
                             </AccordionContent>
@@ -306,11 +348,49 @@ export default function DiamondSearchPage() {
                           <AccordionItem value="carat">
                             <AccordionTrigger>Carat</AccordionTrigger>
                             <AccordionContent>
-                              <div className="flex justify-between text-sm mb-2">
-                                <span>{tempAdvancedFilters.carat[0].toFixed(2)} ct</span>
-                                <span>{tempAdvancedFilters.carat[1].toFixed(2)} ct</span>
+                               <div className="flex items-center gap-2 mb-4">
+                                <Input
+                                  type="number"
+                                  step="0.01"
+                                  placeholder={minCarat.toFixed(2)}
+                                  value={tempAdvancedFilters.carat[0]}
+                                  onChange={(e) => {
+                                      const minVal = parseFloat(e.target.value);
+                                      const currentMax = tempAdvancedFilters.carat[1];
+                                      const newMin = isNaN(minVal) ? minCarat : minVal;
+                                      const newMax = newMin > currentMax ? newMin : currentMax;
+                                      handleTempAdvancedFilterChange('carat', [newMin, newMax]);
+                                  }}
+                                />
+                                <span className="text-muted-foreground">-</span>
+                                <Input
+                                  type="number"
+                                  step="0.01"
+                                  placeholder={maxCarat.toFixed(2)}
+                                  value={tempAdvancedFilters.carat[1]}
+                                  onChange={(e) => {
+                                      const maxVal = parseFloat(e.target.value);
+                                      const currentMin = tempAdvancedFilters.carat[0];
+                                      const newMax = isNaN(maxVal) ? maxCarat : maxVal;
+                                      const newMin = newMax < currentMin ? newMax : currentMin;
+                                      handleTempAdvancedFilterChange('carat', [newMin, newMax]);
+                                  }}
+                                />
                               </div>
                               <Slider min={minCarat} max={maxCarat} step={0.01} value={tempAdvancedFilters.carat} onValueChange={value => handleTempAdvancedFilterChange('carat', value as [number, number])} />
+                              <div className="grid grid-cols-4 gap-2 mt-4">
+                                {caratRanges.map(cr => (
+                                    <Button
+                                        key={cr.label}
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => handleTempAdvancedFilterChange('carat', cr.range)}
+                                        className="text-xs"
+                                    >
+                                        {cr.label}
+                                    </Button>
+                                ))}
+                              </div>
                             </AccordionContent>
                           </AccordionItem>
                           <AccordionItem value="cut">
