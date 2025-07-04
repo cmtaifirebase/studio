@@ -2,6 +2,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -434,20 +435,24 @@ export default function DiamondSearchPage() {
                         </div>
                       </div>
                       <CardContent className="p-0">
-                        <Image
-                          src={diamond.image}
-                          alt={diamond.shape}
-                          width={300}
-                          height={300}
-                          className="w-full object-cover aspect-square group-hover:scale-105 transition-transform duration-300"
-                          data-ai-hint={diamond.hint}
-                        />
+                        <Link href={`/products/${diamond.id}`}>
+                            <Image
+                              src={diamond.image}
+                              alt={diamond.shape}
+                              width={300}
+                              height={300}
+                              className="w-full object-cover aspect-square group-hover:scale-105 transition-transform duration-300"
+                              data-ai-hint={diamond.hint}
+                            />
+                        </Link>
                       </CardContent>
                       <div className="p-3 flex-grow flex flex-col">
                         <div className="text-xs text-muted-foreground mb-2">
                           <span>{diamond.certification} {diamond.igi}</span> • <span>Stock ID {diamond.stockId}</span>
                         </div>
-                        <p className="font-bold mb-1">{`${diamond.shape} ${diamond.carat.toFixed(2)}ct ${diamond.color} ${diamond.clarity} ${diamond.cut}`}</p>
+                        <Link href={`/products/${diamond.id}`}>
+                            <p className="font-bold mb-1 hover:underline">{`${diamond.shape} ${diamond.carat.toFixed(2)}ct ${diamond.color} ${diamond.clarity} ${diamond.cut}`}</p>
+                        </Link>
                         <p className="text-muted-foreground text-xs mb-2">{diamond.measurements}</p>
                         <p className="text-muted-foreground text-xs mb-3">{`Polish: ${diamond.polish}, Symmetry: ${diamond.symmetry}, Fluorescence: ${diamond.fluorescence}`}</p>
                         <div className="flex flex-wrap gap-1 mb-3">
@@ -508,17 +513,21 @@ export default function DiamondSearchPage() {
                               />
                             </TableCell>
                             <TableCell>
-                              <Image
-                                src={diamond.image}
-                                alt={diamond.shape}
-                                width={50}
-                                height={50}
-                                className="rounded-md border"
-                                data-ai-hint={diamond.hint}
-                              />
+                               <Link href={`/products/${diamond.id}`}>
+                                  <Image
+                                    src={diamond.image}
+                                    alt={diamond.shape}
+                                    width={50}
+                                    height={50}
+                                    className="rounded-md border"
+                                    data-ai-hint={diamond.hint}
+                                  />
+                               </Link>
                             </TableCell>
                             <TableCell>
-                              <div className="font-bold">{`${diamond.shape} ${diamond.color} ${diamond.clarity}`}</div>
+                               <Link href={`/products/${diamond.id}`} className="hover:underline">
+                                <div className="font-bold">{`${diamond.shape} ${diamond.color} ${diamond.clarity}`}</div>
+                               </Link>
                               <div className="text-xs text-muted-foreground">Stock ID: {diamond.stockId}</div>
                               <div className="text-xs text-muted-foreground">{diamond.certification}: {diamond.igi}</div>
                             </TableCell>
