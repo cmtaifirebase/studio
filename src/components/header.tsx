@@ -17,6 +17,8 @@ import { Badge } from '@/components/ui/badge';
 import { useAppContext } from '@/context/AppContext';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
+import { diamonds } from '@/lib/data';
+import Image from 'next/image';
 
 const solutions = [
   {
@@ -47,8 +49,9 @@ const solutions = [
 
 
 export default function Header() {
-  const { cartItems, toggleChat, user, isLoadingAuth, logout } = useAppContext();
+  const { cartItems, toggleChat, user, isLoadingAuth, logout, likedItems } = useAppContext();
   const { toast } = useToast();
+  const likedDiamonds = diamonds.filter(d => likedItems.has(d.id));
 
   const handleShare = async () => {
     const shareData = {
@@ -148,9 +151,54 @@ export default function Header() {
             <Button variant="ghost" size="icon" onClick={handleShare}>
               <Share2 />
             </Button>
-            <Button variant="ghost" size="icon">
-              <Heart />
-            </Button>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                 <Button variant="ghost" size="icon" className="relative">
+                    <Heart />
+                    {likedItems.size > 0 && (
+                      <Badge className="absolute -top-1 -right-1 px-1.5 py-0.5 h-auto leading-none">{likedItems.size}</Badge>
+                    )}
+                  </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-80">
+                <DropdownMenuLabel>Liked Items</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {likedDiamonds.length > 0 ? (
+                  <>
+                    {likedDiamonds.slice(0, 5).map(diamond => (
+                      <DropdownMenuItem key={diamond.id} className="p-0">
+                        <Link href="/" className="flex items-center gap-3 p-2 w-full">
+                          <Image
+                            src={diamond.image}
+                            alt={diamond.shape}
+                            width={40}
+                            height={40}
+                            className="rounded-md border"
+                            data-ai-hint={diamond.hint}
+                          />
+                          <div className="text-xs flex-grow">
+                            <p className="font-semibold">{`${diamond.shape} ${diamond.carat.toFixed(2)}ct ${diamond.color} ${diamond.clarity}`}</p>
+                            <p className="text-muted-foreground">${diamond.price.toLocaleString()}</p>
+                          </div>
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                    {likedDiamonds.length > 5 && (
+                       <DropdownMenuItem>
+                         <Link href="/" className="w-full text-center text-sm py-1">View all ({likedDiamonds.length})</Link>
+                       </DropdownMenuItem>
+                    )}
+                  </>
+                ) : (
+                  <div className="text-center text-sm text-muted-foreground py-4 px-2">
+                    <p>No liked items yet.</p>
+                    <p className="text-xs">Click the heart on a product to save it.</p>
+                  </div>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Link href="/cart">
               <Button variant="ghost" size="icon" className="relative">
                 <ShoppingCart />
