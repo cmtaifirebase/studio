@@ -19,6 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
 import { diamonds } from '@/lib/data';
 import Image from 'next/image';
+import { ScrollArea } from './ui/scroll-area';
 
 const solutions = [
   {
@@ -45,6 +46,36 @@ const solutions = [
     title: 'Auction Mobile Apps',
     description: 'Run live auctions with advanced price controls',
   },
+];
+
+const languages = [
+  "English", "Español", "Français", "Deutsch", "中文 (Mandarin)", "日本語", 
+  "Русский", "Português", "العربية", "हिन्दी", "বাংলা", "Italiano", "Nederlands", 
+  "한국어", "Türkçe", "Tiếng Việt", "Polski", "Svenska", "Norsk", "Dansk", "Suomi"
+];
+
+const currencies = [
+  { code: 'USD', name: 'United States Dollar' },
+  { code: 'EUR', name: 'Euro' },
+  { code: 'JPY', name: 'Japanese Yen' },
+  { code: 'GBP', name: 'British Pound Sterling' },
+  { code: 'AUD', name: 'Australian Dollar' },
+  { code: 'CAD', name: 'Canadian Dollar' },
+  { code: 'CHF', name: 'Swiss Franc' },
+  { code: 'CNY', name: 'Chinese Yuan' },
+  { code: 'SEK', name: 'Swedish Krona' },
+  { code: 'NZD', name: 'New Zealand Dollar' },
+  { code: 'MXN', name: 'Mexican Peso' },
+  { code: 'SGD', name: 'Singapore Dollar' },
+  { code: 'HKD', name: 'Hong Kong Dollar' },
+  { code: 'NOK', name: 'Norwegian Krone' },
+  { code: 'KRW', name: 'South Korean Won' },
+  { code: 'TRY', name: 'Turkish Lira' },
+  { code: 'RUB', name: 'Russian Ruble' },
+  { code: 'INR', name: 'Indian Rupee' },
+  { code: 'BRL', name: 'Brazilian Real' },
+  { code: 'ZAR', name: 'South African Rand' },
+  { code: 'DKK', name: 'Danish Krone' },
 ];
 
 
@@ -129,9 +160,12 @@ export default function Header() {
                   <ChevronDown className="ml-1" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem>English</DropdownMenuItem>
-                <DropdownMenuItem>Español</DropdownMenuItem>
+               <DropdownMenuContent>
+                <ScrollArea className="h-72 w-48">
+                  {languages.map((lang) => (
+                    <DropdownMenuItem key={lang}>{lang}</DropdownMenuItem>
+                  ))}
+                </ScrollArea>
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -142,9 +176,12 @@ export default function Header() {
                   <ChevronDown className="ml-1" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem>USD</DropdownMenuItem>
-                <DropdownMenuItem>EUR</DropdownMenuItem>
+               <DropdownMenuContent>
+                <ScrollArea className="h-72 w-56">
+                  {currencies.map((currency) => (
+                     <DropdownMenuItem key={currency.code}>{`${currency.code} - ${currency.name}`}</DropdownMenuItem>
+                  ))}
+                </ScrollArea>
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -166,29 +203,26 @@ export default function Header() {
                 <DropdownMenuSeparator />
                 {likedDiamonds.length > 0 ? (
                   <>
-                    {likedDiamonds.slice(0, 5).map(diamond => (
-                      <DropdownMenuItem key={diamond.id} className="p-0">
-                        <Link href="/" className="flex items-center gap-3 p-2 w-full">
-                          <Image
-                            src={diamond.image}
-                            alt={diamond.shape}
-                            width={40}
-                            height={40}
-                            className="rounded-md border"
-                            data-ai-hint={diamond.hint}
-                          />
-                          <div className="text-xs flex-grow">
-                            <p className="font-semibold">{`${diamond.shape} ${diamond.carat.toFixed(2)}ct ${diamond.color} ${diamond.clarity}`}</p>
-                            <p className="text-muted-foreground">${diamond.price.toLocaleString()}</p>
-                          </div>
-                        </Link>
-                      </DropdownMenuItem>
-                    ))}
-                    {likedDiamonds.length > 5 && (
-                       <DropdownMenuItem>
-                         <Link href="/" className="w-full text-center text-sm py-1">View all ({likedDiamonds.length})</Link>
-                       </DropdownMenuItem>
-                    )}
+                    <ScrollArea className="h-[400px]">
+                      {likedDiamonds.map(diamond => (
+                        <DropdownMenuItem key={diamond.id} className="p-0">
+                          <Link href={`/products/${diamond.id}`} className="flex items-center gap-3 p-2 w-full">
+                            <Image
+                              src={diamond.image}
+                              alt={diamond.shape}
+                              width={40}
+                              height={40}
+                              className="rounded-md border"
+                              data-ai-hint={diamond.hint}
+                            />
+                            <div className="text-xs flex-grow">
+                              <p className="font-semibold">{`${diamond.shape} ${diamond.carat.toFixed(2)}ct ${diamond.color} ${diamond.clarity}`}</p>
+                              <p className="text-muted-foreground">${diamond.price.toLocaleString()}</p>
+                            </div>
+                          </Link>
+                        </DropdownMenuItem>
+                      ))}
+                    </ScrollArea>
                   </>
                 ) : (
                   <div className="text-center text-sm text-muted-foreground py-4 px-2">
