@@ -28,14 +28,14 @@ import { Upload, Edit, Trash2, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { 
-  initialInventory, 
+  initialSupplierInventory, 
   jewelryTypes, 
   metalTypes, 
   metalPurities, 
   diamondShapes, 
   certifications, 
   occasions 
-} from '@/lib/inventoryData';
+} from '@/lib/marketplaceData';
 import { Separator } from '@/components/ui/separator';
 import { createProductDetails } from '@/ai/flows/create-product-flow';
 import { useCurrency } from '@/context/CurrencyContext';
@@ -44,7 +44,7 @@ import { useCurrency } from '@/context/CurrencyContext';
 export default function InventoryPage() {
   const { toast } = useToast();
   const { formatPrice } = useCurrency();
-  const [inventory, setInventory] = useState(initialInventory);
+  const [inventory, setInventory] = useState(initialSupplierInventory);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [newProduct, setNewProduct] = useState({
     jewelry_type: '',

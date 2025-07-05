@@ -19,18 +19,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal, FileText, Truck, CheckCircle, XCircle } from 'lucide-react';
 import Image from 'next/image';
-import { initialInventory } from '@/lib/inventoryData';
+import { initialSupplierOrders, initialSupplierInventory } from '@/lib/marketplaceData';
 import { useCurrency } from '@/context/CurrencyContext';
 
-const orders = [
-  { id: 'ORD-001', productId: 'RNG-001', customer: 'John Doe', date: '2023-10-26', status: 'Pending', total: 12500 },
-  { id: 'ORD-002', productId: 'ER-002', customer: 'Jane Smith', date: '2023-10-25', status: 'Shipped', total: 7800 },
-  { id: 'ORD-003', productId: 'NKL-001', customer: 'Peter Jones', date: '2023-10-24', status: 'Delivered', total: 28000 },
-  { id: 'ORD-004', productId: 'RNG-001', customer: 'Sarah Miller', date: '2023-10-27', status: 'Canceled', total: 12500 },
-  { id: 'ORD-005', productId: 'ER-002', customer: 'Michael Brown', date: '2023-10-28', status: 'Pending', total: 7800 },
-];
-
-const productMap = new Map(initialInventory.map(item => [item.id, item]));
+const productMap = new Map(initialSupplierInventory.map(item => [item.id, item]));
 
 export default function OrdersPage() {
   const { formatPrice } = useCurrency();
@@ -57,7 +49,7 @@ export default function OrdersPage() {
             <TableRow>
               <TableHead>Order ID</TableHead>
               <TableHead>Product</TableHead>
-              <TableHead>Customer</TableHead>
+              <TableHead>Buyer ID</TableHead>
               <TableHead>Date</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Total</TableHead>
@@ -65,7 +57,7 @@ export default function OrdersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {orders.map((order) => {
+            {initialSupplierOrders.map((order) => {
               const product = productMap.get(order.productId);
               return (
               <TableRow key={order.id}>
@@ -83,7 +75,7 @@ export default function OrdersPage() {
                     <span className="font-mono text-sm">{order.productId}</span>
                   )}
                 </TableCell>
-                <TableCell>{order.customer}</TableCell>
+                <TableCell className="font-mono">{order.buyerId}</TableCell>
                 <TableCell>{new Date(order.date).toLocaleDateString()}</TableCell>
                 <TableCell>
                   <Badge variant={getStatusVariant(order.status) as any}>{order.status}</Badge>

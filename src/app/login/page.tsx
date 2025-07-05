@@ -36,8 +36,23 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     setShowConfigWarning(false);
+
+    // Super Admin Check (for prototype purposes)
+    if (email === 'admin@admin.com' && password === 'admin@admin.com') {
+      toast({
+        title: 'Admin Login Successful',
+        description: 'Redirecting to Admin Panel...',
+      });
+      router.push('/admin/dashboard');
+      // No need to set loading to false, we are navigating away
+      return;
+    }
+    
+    // Regular User/Supplier Login
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      // In a real app, you would fetch the user's role (Buyer/Supplier) here
+      // and redirect accordingly. For this prototype, we'll assume they are a Buyer.
       toast({
         title: 'Login Successful',
         description: 'Welcome back!',
@@ -109,8 +124,8 @@ export default function LoginPage() {
       <Card className="w-full max-w-md">
         <form onSubmit={handleLogin}>
           <CardHeader className="text-center">
-            <CardTitle className="font-headline text-3xl">Buyer Login</CardTitle>
-            <CardDescription>Access your account to manage your purchases</CardDescription>
+            <CardTitle className="font-headline text-3xl">Marketplace Login</CardTitle>
+            <CardDescription>Login as a Buyer, Supplier, or Admin</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
              {showConfigWarning && (

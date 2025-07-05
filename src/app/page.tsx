@@ -43,6 +43,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { useLanguage } from '@/context/LanguageContext';
 import { useCurrency } from '@/context/CurrencyContext';
 import { useSearchParams, useRouter } from 'next/navigation';
+import { mockBuyerOrders } from '@/lib/marketplaceData';
+
 
 export default function DiamondSearchPage() {
   const { likedItems, toggleLike, cartItems, addToCart } = useAppContext();
@@ -99,16 +101,7 @@ export default function DiamondSearchPage() {
     certifications: new Set<string>(),
   }), [minPrice, maxPrice, minCarat, maxCarat]);
   
-  const myOrders = useMemo(() => ({
-    pending: [
-      { orderId: 'RD-2024-07-01', date: '2024-07-29', diamond: diamonds[4], status: 'Pending Delivery' },
-      { orderId: 'RD-2024-07-02', date: '2024-07-28', diamond: diamonds[8], status: 'Pending Delivery' }
-    ],
-    fulfilled: [
-      { orderId: 'RD-2024-06-15', date: '2024-06-20', diamond: diamonds[6], status: 'Fulfilled' }
-    ],
-    returns: []
-  }), [diamonds]);
+  const myOrders = mockBuyerOrders;
 
   const [advancedFilters, setAdvancedFilters] = useState(defaultAdvancedFilters);
   const [tempAdvancedFilters, setTempAdvancedFilters] = useState(defaultAdvancedFilters);
