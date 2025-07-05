@@ -15,8 +15,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
-import { useToast } from '@/hooks/use-toast';
+import { useAppContext } from '@/context/AppContext';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const adminNavLinks = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -28,17 +28,7 @@ const adminNavLinks = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { toast } = useToast();
-
-  const handleLogout = () => {
-    // In a real app, this would clear the admin session
-    toast({
-      title: 'Logged Out',
-      description: 'You have been logged out from the admin panel.',
-    });
-    router.push('/login');
-  };
+  const { user, logout, isLoadingAuth } = useAppContext();
 
   return (
     <div className="bg-muted/40 min-h-screen">
@@ -50,7 +40,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <ShieldCheck className="h-8 w-8 text-primary" />
                 <div>
                   <h2 className="text-xl font-bold">Admin Panel</h2>
-                  <p className="text-sm text-muted-foreground">Rare Diamonds</p>
+                  {isLoadingAuth ? (
+                    <Skeleton className="h-4 w-32 mt-1" />
+                  ) : (
+                    <p className="text-sm text-muted-foreground truncate">
+                      {user ? user.email : 'Not Logged In'}
+                    </p>
+                  )}
                 </div>
               </div>
               <nav className="flex flex-col space-y-1">
@@ -72,7 +68,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 })}
               </nav>
               <div className="mt-6">
-                <Button variant="ghost" className="w-full justify-start" onClick={handleLogout}>
+                <Button variant="ghost" className="w-full justify-start" onClick={logout} disabled={isLoadingAuth}>
                   <LogOut className="mr-2 h-4 w-4" /> Logout
                 </Button>
               </div>
