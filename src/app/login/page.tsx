@@ -117,7 +117,7 @@ export default function LoginPage() {
                     toast({ title: 'Account Created & Logged In', description: 'Welcome to the marketplace!' });
                 } catch (createError: any) {
                     // Check for API key error during account creation as well
-                    if (createError.code === 'auth/api-key-not-valid') {
+                    if (createError.code === 'auth/api-key-not-valid' || createError.code === 'auth/configuration-not-found') {
                         setShowConfigWarning(true);
                         setIsLoading(false);
                         return;
@@ -150,6 +150,7 @@ export default function LoginPage() {
           description = 'Access to this account has been temporarily disabled. Please try again later.';
           break;
         case 'auth/api-key-not-valid':
+        case 'auth/configuration-not-found':
           setShowConfigWarning(true);
           description = ''; // No need for a description as the Alert component will be shown
           break;
