@@ -116,6 +116,12 @@ export default function LoginPage() {
                     await createUserWithEmailAndPassword(auth, email, password);
                     toast({ title: 'Account Created & Logged In', description: 'Welcome to the marketplace!' });
                 } catch (createError: any) {
+                    // Check for API key error during account creation as well
+                    if (createError.code === 'auth/api-key-not-valid') {
+                        setShowConfigWarning(true);
+                        setIsLoading(false);
+                        return;
+                    }
                     toast({ variant: 'destructive', title: 'Account Creation Failed', description: createError.message });
                     setIsLoading(false);
                     return;
@@ -145,13 +151,13 @@ export default function LoginPage() {
           break;
         case 'auth/api-key-not-valid':
           setShowConfigWarning(true);
-          description = 'The API key is invalid. Please check your Firebase configuration.';
+          description = ''; // No need for a description as the Alert component will be shown
           break;
         default:
           description = error.message || 'An unexpected error occurred.';
           break;
       }
-      if (!showConfigWarning) {
+      if (description) {
         toast({ variant: 'destructive', title: 'Login Failed', description });
       }
     } finally {
@@ -203,7 +209,7 @@ export default function LoginPage() {
                 <Terminal className="h-4 w-4" />
                 <AlertTitle>Configuration Error</AlertTitle>
                 <AlertDescription>
-                  Your Firebase API key is invalid. Please update the configuration in <strong>src/lib/firebase.ts</strong> with the correct values from your Firebase project settings.
+                  Firebase is not configured. To fix this, open the <strong>src/lib/firebase.ts</strong> file and replace the placeholder values with your actual Firebase project configuration. You can find these credentials in your Firebase Console under Project Settings.
                 </AlertDescription>
               </Alert>
             )}
