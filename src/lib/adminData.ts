@@ -25,8 +25,28 @@ export const mockUsers = [
 ];
 
 export const mockPendingRegistrations = [
-    { id: 'REG-001', companyName: 'Crystal Clear Diamonds', contactName: 'Maria Garcia', email: 'maria.g@ccdiamonds.com', role: 'Supplier', date: '2023-11-05', registrationNumber: 'UIN-555123' },
-    { id: 'REG-002', companyName: 'Legacy Jewels', contactName: 'David Chen', email: 'd.chen@legacy.com', role: 'Buyer', date: '2023-11-04', registrationNumber: 'N/A' },
+    { 
+        id: 'REG-001', 
+        companyName: 'Crystal Clear Diamonds', 
+        companyAddress: '456 Diamond Ave, Suite 200, Gemstone City, 54321',
+        registrationNumber: 'UIN-555123',
+        contactName: 'Maria Garcia', 
+        email: 'maria.g@ccdiamonds.com', 
+        role: 'Supplier', 
+        date: '2023-11-05', 
+        references: 'Reference 1: Gem World Inc, Contact: Bob Smith. Reference 2: Precious Stones Co, Contact: Carol White.'
+    },
+    { 
+        id: 'REG-002', 
+        companyName: 'Legacy Jewels',
+        companyAddress: '789 Gold Street, Metropolis, 67890',
+        registrationNumber: 'N/A (Buyer)',
+        contactName: 'David Chen', 
+        email: 'd.chen@legacy.com', 
+        role: 'Buyer', 
+        date: '2023-11-04',
+        references: 'Reference: Self-funded, new business.'
+    },
 ];
 
 export const mockAdminOrders = [

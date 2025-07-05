@@ -44,9 +44,9 @@ export default function AdminRegistrationsPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Company Name</TableHead>
-              <TableHead>Contact</TableHead>
+              <TableHead>Company & Contact</TableHead>
               <TableHead>Role</TableHead>
+              <TableHead>References</TableHead>
               <TableHead>Date</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -56,22 +56,22 @@ export default function AdminRegistrationsPage() {
               <TableRow key={req.id}>
                 <TableCell>
                   <div className="font-medium">{req.companyName}</div>
-                  <div className="text-muted-foreground text-xs">{req.registrationNumber}</div>
-                </TableCell>
-                <TableCell>
-                  <div className="font-medium">{req.contactName}</div>
-                  <div className="text-muted-foreground text-xs">{req.email}</div>
+                  <div className="text-sm text-muted-foreground">{req.companyAddress}</div>
+                  <div className="text-xs font-mono text-muted-foreground mt-1">Reg #: {req.registrationNumber}</div>
+                  <div className="font-medium mt-2 pt-2 border-t">{req.contactName}</div>
+                  <div className="text-sm text-muted-foreground">{req.email}</div>
                 </TableCell>
                 <TableCell>
                   <Badge variant={req.role === 'Supplier' ? 'secondary' : 'outline'}>{req.role}</Badge>
                 </TableCell>
+                <TableCell className="text-sm text-muted-foreground max-w-xs whitespace-pre-wrap">{req.references}</TableCell>
                 <TableCell>{req.date}</TableCell>
                 <TableCell className="text-right">
-                  <div className="flex gap-2 justify-end">
-                    <Button variant="outline" size="sm" onClick={() => handleApprove(req.id)}>
+                  <div className="flex flex-col gap-2 justify-end items-end">
+                    <Button variant="outline" size="sm" onClick={() => handleApprove(req.id)} className="w-24 justify-start">
                       <Check className="h-4 w-4 mr-1" /> Approve
                     </Button>
-                    <Button variant="destructive" size="sm" onClick={() => handleReject(req.id)}>
+                    <Button variant="destructive" size="sm" onClick={() => handleReject(req.id)} className="w-24 justify-start">
                       <X className="h-4 w-4 mr-1" /> Reject
                     </Button>
                   </div>

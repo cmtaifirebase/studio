@@ -41,7 +41,7 @@ export default function RegisterPage() {
 
     // In a real application, you would send this data to your backend
     // to create a pending registration request for the admin to approve.
-    // Here, we'll just simulate that process.
+    // Here, we'll just simulate that process by logging the data.
     console.log({
       role,
       name,
@@ -53,6 +53,7 @@ export default function RegisterPage() {
       references,
     });
 
+    // This timeout simulates the backend call.
     setTimeout(() => {
       setIsLoading(false);
       toast({
@@ -66,7 +67,7 @@ export default function RegisterPage() {
   if (isLoadingAuth || (!isLoadingAuth && user)) {
     return (
       <div className="flex items-center justify-center min-h-full bg-background py-12">
-        <Card className="w-full max-w-md">
+        <Card className="w-full max-w-lg">
           <CardHeader>
             <Skeleton className="h-8 w-3/4 mx-auto" />
             <Skeleton className="h-4 w-1/2 mx-auto" />
@@ -95,17 +96,17 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-full bg-background py-12">
-      <Card className="w-full max-w-md">
+    <div className="flex items-center justify-center min-h-full bg-background py-12 px-4">
+      <Card className="w-full max-w-lg">
         <form onSubmit={handleRegister}>
           <CardHeader className="text-center">
-            <CardTitle className="font-headline text-3xl">Create an Account</CardTitle>
-            <CardDescription>Join our exclusive network of diamond buyers and suppliers</CardDescription>
+            <CardTitle className="font-headline text-3xl">Create a Marketplace Account</CardTitle>
+            <CardDescription>Join our exclusive network of diamond buyers and suppliers. All applications are subject to admin approval.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label>Register as a</Label>
-              <RadioGroup defaultValue="buyer" onValueChange={setRole} className="flex gap-4">
+              <Label>I want to register as a:</Label>
+              <RadioGroup defaultValue="buyer" onValueChange={setRole} className="flex gap-4 pt-2">
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="buyer" id="buyer" />
                   <Label htmlFor="buyer">Buyer</Label>
@@ -116,46 +117,44 @@ export default function RegisterPage() {
                 </div>
               </RadioGroup>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="name">Full Name</Label>
-              <Input id="name" type="text" placeholder="John Doe" required value={name} onChange={(e) => setName(e.target.value)} disabled={isLoading} />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Full Name</Label>
+                  <Input id="name" type="text" placeholder="John Doe" required value={name} onChange={(e) => setName(e.target.value)} disabled={isLoading} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email Address</Label>
+                  <Input id="email" type="email" placeholder="your@email.com" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={isLoading} />
+                </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="your@email.com" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={isLoading} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" placeholder="••••••••" required value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} />
+             <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input id="password" type="password" placeholder="••••••••" required value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} />
             </div>
 
-            {role === 'supplier' && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="companyName">Company Name</Label>
-                  <Input id="companyName" type="text" placeholder="ABC Gems Inc." required value={companyName} onChange={(e) => setCompanyName(e.target.value)} disabled={isLoading} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="companyAddress">Company Address</Label>
-                  <Input id="companyAddress" type="text" placeholder="123 Gemstone Lane" required value={companyAddress} onChange={(e) => setCompanyAddress(e.target.value)} disabled={isLoading} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="registrationNumber">Business Registration Number</Label>
-                  <Input id="registrationNumber" type="text" placeholder="UINXXXXXX" required value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} disabled={isLoading} />
-                </div>
-                 <div className="space-y-2">
-                  <Label htmlFor="references">References</Label>
-                  <Textarea id="references" placeholder="Provide one or two business references" value={references} onChange={(e) => setReferences(e.target.value)} disabled={isLoading} />
-                </div>
-              </>
-            )}
+            <div className="space-y-2">
+              <Label htmlFor="companyName">Company Name</Label>
+              <Input id="companyName" type="text" placeholder="ABC Gems Inc." required value={companyName} onChange={(e) => setCompanyName(e.target.value)} disabled={isLoading} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="companyAddress">Full Company Address</Label>
+              <Input id="companyAddress" type="text" placeholder="123 Gemstone Lane, Jewel City, 12345" required value={companyAddress} onChange={(e) => setCompanyAddress(e.target.value)} disabled={isLoading} />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="registrationNumber">Business Registration Number (e.g., GSTIN, EIN)</Label>
+                <Input id="registrationNumber" type="text" placeholder="UINXXXXXX" required value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} disabled={isLoading} />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="references">Business References</Label>
+                <Textarea id="references" placeholder="Please provide one or two business references, including company name and contact person." required value={references} onChange={(e) => setReferences(e.target.value)} disabled={isLoading} />
+            </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? 'Submitting Request...' : (
                 <>
                   <UserPlus className="mr-2 h-4 w-4" />
-                  Request to Join
+                  Submit Registration Request
                 </>
               )}
             </Button>
