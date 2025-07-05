@@ -22,6 +22,15 @@
     "new": "New!",
     "results": "results",
     "sortRecent": "Sort: Recently added",
-    "savedSearches": "Saved searches"
+    "savedSearches": "Saved searches",
+    "myOrders": "My Orders",
+    "pendingDelivery": "Pending Delivery",
+    "ordersFulfilled": "Orders Fulfilled",
+    "myReturns": "My Returns",
+    "orderId": "Order ID",
+    "orderDate": "Order Date",
+    "noPendingOrders": "You have no orders pending delivery.",
+    "noFulfilledOrders": "You have no fulfilled orders.",
+    "noReturns": "You have no past returns."
   }
 }

@@ -22,6 +22,15 @@
     "new": "¡Nuevo!",
     "results": "resultados",
     "sortRecent": "Ordenar: Agregados recientemente",
-    "savedSearches": "Búsquedas guardadas"
+    "savedSearches": "Búsquedas guardadas",
+    "myOrders": "Mis Pedidos",
+    "pendingDelivery": "Entrega Pendiente",
+    "ordersFulfilled": "Pedidos Completados",
+    "myReturns": "Mis Devoluciones",
+    "orderId": "ID del Pedido",
+    "orderDate": "Fecha del Pedido",
+    "noPendingOrders": "No tienes pedidos pendientes de entrega.",
+    "noFulfilledOrders": "No tienes pedidos completados.",
+    "noReturns": "No tienes devoluciones pasadas."
   }
 }

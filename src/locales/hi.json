@@ -22,6 +22,15 @@
     "new": "नया!",
     "results": "परिणाम",
     "sortRecent": "क्रमबद्ध करें: हाल ही में जोड़ा गया",
-    "savedSearches": "सहेजी गई खोजें"
+    "savedSearches": "सहेजी गई खोजें",
+    "myOrders": "मेरे ऑर्डर",
+    "pendingDelivery": "डिलीवरी लंबित है",
+    "ordersFulfilled": "ऑर्डर पूरे हुए",
+    "myReturns": "मेरी वापसी",
+    "orderId": "ऑर्डर आईडी",
+    "orderDate": "आदेश की तारीख",
+    "noPendingOrders": "आपके पास डिलीवरी के लिए कोई लंबित ऑर्डर नहीं है।",
+    "noFulfilledOrders": "आपके पास कोई भी ऑर्डर पूरा नहीं हुआ है।",
+    "noReturns": "आपके पास कोई पिछला रिटर्न नहीं है।"
   }
 }
