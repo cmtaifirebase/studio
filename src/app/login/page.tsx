@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, type User } from 'firebase/auth';
-import { auth, firebaseConfig } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,7 +43,9 @@ export default function LoginPage() {
   const { user, isLoadingAuth, setRole, role } = useAppContext();
 
   useEffect(() => {
-    if (firebaseConfig.apiKey === "AIzaSyCHwBpXvKOT0I7J3k8Xl6-fOD8WqwZ5Ga0") {
+    // This is the most reliable way to check for config issues.
+    // If the auth object from firebase.ts is null, initialization failed.
+    if (!auth) {
       setShowConfigWarning(true);
     }
   }, []);
@@ -65,7 +67,8 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    if (firebaseConfig.apiKey === "AIzaSyCHwBpXvKOT0I7J3k8Xl6-fOD8WqwZ5Ga0") {
+    // This single check is now the source of truth for Firebase configuration.
+    if (!auth) {
       setShowConfigWarning(true);
       setIsLoading(false);
       return;

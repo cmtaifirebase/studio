@@ -36,6 +36,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
 
   useEffect(() => {
+    // If auth object is null (Firebase not configured), don't listen for auth changes.
+    if (!auth) {
+      setIsLoadingAuth(false);
+      return;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       if (currentUser) {
@@ -115,6 +121,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const logout = async () => {
+    // If auth object is null, we can't log out.
+    if (!auth) {
+      toast({ variant: 'destructive', title: "Logout Failed", description: "Firebase is not configured." });
+      return;
+    }
     try {
       await signOut(auth);
       handleSetRole(null); // Clear role on logout
