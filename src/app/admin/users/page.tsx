@@ -70,7 +70,7 @@ export default function AdminUsersPage() {
           </TableHeader>
           <TableBody>
             {users.map((user) => (
-              <TableRow key={user.id}>
+              <TableRow key={user.email}>
                 <TableCell>
                   <div className="flex items-center gap-3">
                     <Avatar>
