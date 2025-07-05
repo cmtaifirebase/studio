@@ -43,6 +43,12 @@ export default function LoginPage() {
   const { user, isLoadingAuth, setRole, role } = useAppContext();
 
   useEffect(() => {
+    if (firebaseConfig.apiKey === "AIzaSyCHwBpXvKOT0I7J3k8Xl6-fOD8WqwZ5Ga0") {
+      setShowConfigWarning(true);
+    }
+  }, []);
+
+  useEffect(() => {
     if (!isLoadingAuth && user) {
        // A user is already logged in, redirect them based on their role.
       if (role === 'Admin' || user.email === 'admin@admin.com') {
@@ -58,9 +64,7 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setShowConfigWarning(false);
 
-    // Explicitly check for placeholder config to provide a clear error
     if (firebaseConfig.apiKey === "AIzaSyCHwBpXvKOT0I7J3k8Xl6-fOD8WqwZ5Ga0") {
       setShowConfigWarning(true);
       setIsLoading(false);
@@ -77,102 +81,61 @@ export default function LoginPage() {
     
     // Regular User/Supplier Login Flow
     try {
-        const approvedUsersFromStorage: ApprovedUser[] = JSON.parse(localStorage.getItem('approvedUsers') || '[]');
-        
-        // Combine mock users and local storage users for a comprehensive user list
-        const allApprovedUsers: ApprovedUser[] = [
-            ...mockUsers.map(u => ({
-                id: u.id,
-                companyName: u.company,
-                contactName: u.name,
-                email: u.email,
-                password: u.password,
-                role: u.role,
-                date: u.dateJoined,
-                companyAddress: '', // Mock data doesn't have these
-                registrationNumber: '',
-                references: ''
-            })),
-            ...approvedUsersFromStorage
-        ];
+      const approvedUsersFromStorage: ApprovedUser[] = JSON.parse(localStorage.getItem('approvedUsers') || '[]');
+      const allApprovedUsers: ApprovedUser[] = [
+          ...mockUsers.map(u => ({
+              id: u.id, companyName: u.company, contactName: u.name, email: u.email,
+              password: u.password, role: u.role, date: u.dateJoined, companyAddress: '',
+              registrationNumber: '', references: ''
+          })),
+          ...approvedUsersFromStorage
+      ];
 
-        const approvedUser = allApprovedUsers.find(u => u.email === email);
+      const approvedUser = allApprovedUsers.find(u => u.email === email);
 
+      if (!approvedUser) {
+          toast({ variant: 'destructive', title: 'Login Failed', description: 'Your account is not approved or does not exist.' });
+          setIsLoading(false);
+          return;
+      }
+      
+      const passwordForCreation = approvedUser.password || password;
 
-        if (!approvedUser) {
-            toast({ variant: 'destructive', title: 'Login Failed', description: 'Your account is not approved or does not exist.' });
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        toast({ title: 'Login Successful', description: 'Welcome back!' });
+      } catch (signInError: any) {
+        if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
+          // If user is not found, try creating them if they are approved.
+          try {
+            await createUserWithEmailAndPassword(auth, email, passwordForCreation);
+            toast({ title: 'Account Created & Logged In', description: 'Welcome to the marketplace!' });
+          } catch (createError: any) {
+             if (createError.code === 'auth/email-already-in-use') {
+                // This means user exists, so the initial signIn failed due to a wrong password.
+                toast({ variant: 'destructive', title: 'Login Failed', description: 'Incorrect password. Please try again.' });
+             } else {
+                toast({ variant: 'destructive', title: 'Registration Failed', description: createError.message });
+             }
+             setIsLoading(false);
+             return;
+          }
+        } else {
+            // Handle other sign-in errors like network issues, etc.
+            toast({ variant: 'destructive', title: 'Login Failed', description: signInError.message });
             setIsLoading(false);
             return;
         }
+      }
 
-        // If the password was stored during registration, check it.
-        // This is a simple check; in a real app, never store/compare plaintext passwords.
-        if (approvedUser.password && approvedUser.password !== password) {
-             toast({ variant: 'destructive', title: 'Login Failed', description: 'Incorrect email or password.' });
-             setIsLoading(false);
-             return;
-        }
-
-        try {
-            await signInWithEmailAndPassword(auth, email, password);
-            toast({ title: 'Login Successful', description: 'Welcome back!' });
-        } catch (error: any) {
-            if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-                // User is approved but doesn't exist in Firebase yet. Let's create them.
-                try {
-                    await createUserWithEmailAndPassword(auth, email, password);
-                    toast({ title: 'Account Created & Logged In', description: 'Welcome to the marketplace!' });
-                } catch (createError: any) {
-                    // Check for API key error during account creation as well
-                    if (createError.code === 'auth/api-key-not-valid' || createError.code === 'auth/configuration-not-found') {
-                        setShowConfigWarning(true);
-                        setIsLoading(false);
-                        return;
-                    }
-                    toast({ variant: 'destructive', title: 'Account Creation Failed', description: createError.message });
-                    setIsLoading(false);
-                    return;
-                }
-            } else {
-                 throw error; // Re-throw other errors (e.g., wrong password after account exists)
-            }
-        }
-
-        // On successful login or creation, set role and redirect
-        setRole(approvedUser.role);
-        const redirectPath = approvedUser.role === 'Supplier' ? '/supplier' : '/';
-        router.push(redirectPath);
+      // On successful login or creation, set role and redirect
+      setRole(approvedUser.role);
+      const redirectPath = approvedUser.role === 'Supplier' ? '/supplier' : '/';
+      router.push(redirectPath);
 
     } catch (error: any) {
-      let description = 'An error occurred. Please try again.';
-       switch (error.code) {
-        case 'auth/invalid-email':
-          description = 'Please enter a valid email address.';
-          break;
-        case 'auth/wrong-password':
-        case 'auth/invalid-credential':
-          description = 'Incorrect email or password.';
-          break;
-        case 'auth/too-many-requests':
-          description = 'Access to this account has been temporarily disabled. Please try again later.';
-          break;
-        case 'auth/api-key-not-valid':
-        case 'auth/configuration-not-found':
-          setShowConfigWarning(true);
-          description = ''; // No need for a description as the Alert component will be shown
-          break;
-        default:
-          description = error.message || 'An unexpected error occurred.';
-          break;
-      }
-      if (description) {
-        toast({ variant: 'destructive', title: 'Login Failed', description });
-      }
-    } finally {
-      // Don't set isLoading to false on success because we are navigating away
-      if (router.pathname === '/login') {
-          setIsLoading(false);
-      }
+      toast({ variant: 'destructive', title: 'Login Failed', description: 'An unexpected error occurred. Please try again.' });
+      setIsLoading(false);
     }
   };
 

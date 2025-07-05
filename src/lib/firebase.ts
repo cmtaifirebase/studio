@@ -8,7 +8,7 @@ export const firebaseConfig = {
   apiKey: "AIzaSyCHwBpXvKOT0I7J3k8Xl6-fOD8WqwZ5Ga0",
   authDomain: "rare-diamonds-qnhd3.firebaseapp.com",
   projectId: "rare-diamonds-qnhd3",
-  storageBucket: "rare-diamonds-qnhd3.firebasestorage.app",
+  storageBucket: "rare-diamonds-qnhd3.appspot.com",
   messagingSenderId: "190495625261",
   appId: "1:190495625261:web:59ee52b5abab83214fe8a4"
 };
