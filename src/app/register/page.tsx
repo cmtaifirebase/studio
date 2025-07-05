@@ -15,6 +15,18 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 
+type RegistrationRequest = {
+  id: string;
+  companyName: string;
+  companyAddress: string;
+  registrationNumber: string;
+  contactName: string;
+  email: string;
+  role: string;
+  date: string;
+  references: string;
+};
+
 export default function RegisterPage() {
   const [role, setRole] = useState('buyer');
   const [email, setEmail] = useState('');
@@ -39,29 +51,40 @@ export default function RegisterPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    // In a real application, you would send this data to your backend
-    // to create a pending registration request for the admin to approve.
-    // Here, we'll just simulate that process by logging the data.
-    console.log({
-      role,
-      name,
-      email,
-      password,
-      companyName,
-      companyAddress,
-      registrationNumber,
-      references,
-    });
+    // Simulate sending the request to the admin panel via localStorage
+    try {
+      const existingRequests: RegistrationRequest[] = JSON.parse(localStorage.getItem('pendingRegistrations') || '[]');
+      const newRequest: RegistrationRequest = {
+        id: `REG-${Date.now().toString().slice(-4)}`, // Simple unique ID
+        companyName,
+        companyAddress,
+        registrationNumber,
+        contactName: name,
+        email,
+        role: role === 'supplier' ? 'Supplier' : 'Buyer',
+        date: new Date().toISOString().split('T')[0], // Format: YYYY-MM-DD
+        references,
+      };
 
-    // This timeout simulates the backend call.
-    setTimeout(() => {
-      setIsLoading(false);
+      const updatedRequests = [...existingRequests, newRequest];
+      localStorage.setItem('pendingRegistrations', JSON.stringify(updatedRequests));
+
       toast({
         title: 'Request Sent!',
         description: 'Your registration request has been sent to the admin for approval.',
       });
       router.push('/login');
-    }, 1500);
+
+    } catch (error) {
+      console.error("Failed to save registration request:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Submission Failed',
+        description: 'There was an error submitting your request. Please try again.',
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (isLoadingAuth || (!isLoadingAuth && user)) {
