@@ -23,6 +23,11 @@ export const mockUsers = [
   { id: 'USR-004', name: 'Peter Jones', email: 'peter.j@example.com', role: 'Buyer', company: 'The Diamond Galleria', dateJoined: '2023-04-05', password: 'password123' },
   { id: 'USR-005', name: 'Supplier Two', email: 'sales@suppliertwo.net', role: 'Supplier', company: 'Prestige Gems Co.', dateJoined: '2023-05-21', password: 'password123' },
   { id: 'USR-006', name: 'Ganesh', email: 'ganesh@ganesh.com', role: 'Supplier', company: 'Ganesh Gems', dateJoined: '2024-01-01', password: 'ganesh@ganesh.com' },
+  { id: 'USR-007', name: 'Alice Williams', email: 'buyer1@example.com', role: 'Buyer', company: 'Williams Diamonds', dateJoined: '2024-02-10', password: 'password123' },
+  { id: 'USR-008', name: 'Bob Brown', email: 'buyer2@example.com', role: 'Buyer', company: 'Brown & Co. Fine Jewelry', dateJoined: '2024-02-15', password: 'password123' },
+  { id: 'USR-009', name: 'Charlie Davis', email: 'buyer3@example.com', role: 'Buyer', company: 'Davis Gems', dateJoined: '2024-03-01', password: 'password123' },
+  { id: 'USR-010', name: 'Diana Miller', email: 'buyer4@example.com', role: 'Buyer', company: 'Miller Jewels', dateJoined: '2024-03-05', password: 'password123' },
+  { id: 'USR-011', name: 'Eve Wilson', email: 'buyer5@example.com', role: 'Buyer', company: 'Wilson Precious Stones', dateJoined: '2024-03-20', password: 'password123' },
 ];
 
 export const mockPendingRegistrations = [
