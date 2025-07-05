@@ -17,11 +17,20 @@ import { Terminal } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Skeleton } from '@/components/ui/skeleton';
 
+// This type should match the structure of a full registration request
 type ApprovedUser = {
+  id: string;
+  companyName: string;
+  companyAddress: string;
+  registrationNumber: string;
+  contactName: string;
   email: string;
   password?: string;
   role: string;
+  date: string;
+  references: string;
 };
+
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -30,18 +39,20 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [showConfigWarning, setShowConfigWarning] = useState(false);
-  const { user, isLoadingAuth, setRole } = useAppContext();
+  const { user, isLoadingAuth, setRole, role } = useAppContext();
 
   useEffect(() => {
     if (!isLoadingAuth && user) {
-       // A user is already logged in, redirect them.
-      if (user.email === 'admin@admin.com') {
+       // A user is already logged in, redirect them based on their role.
+      if (role === 'Admin' || user.email === 'admin@admin.com') {
         router.push('/admin');
-      } else {
+      } else if (role === 'Supplier') {
+        router.push('/supplier');
+      } else { // Defaults to Buyer or if role is not set yet
         router.push('/');
       }
     }
-  }, [user, isLoadingAuth, router]);
+  }, [user, role, isLoadingAuth, router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

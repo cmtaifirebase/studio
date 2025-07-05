@@ -30,13 +30,6 @@ type RegistrationRequest = {
   references: string;
 };
 
-// Define the type for an approved user
-type ApprovedUser = {
-  email: string;
-  password?: string;
-  role: string;
-};
-
 export default function AdminRegistrationsPage() {
   const { toast } = useToast();
   const [requests, setRequests] = useState<RegistrationRequest[]>([]);
@@ -71,15 +64,11 @@ export default function AdminRegistrationsPage() {
 
     if (action === 'approve') {
        try {
-        const approvedUsers: ApprovedUser[] = JSON.parse(localStorage.getItem('approvedUsers') || '[]');
+        const approvedUsers: RegistrationRequest[] = JSON.parse(localStorage.getItem('approvedUsers') || '[]');
         const isAlreadyApproved = approvedUsers.some(user => user.email === requestToProcess.email);
 
         if (!isAlreadyApproved) {
-            approvedUsers.push({
-                email: requestToProcess.email,
-                password: requestToProcess.password,
-                role: requestToProcess.role,
-            });
+            approvedUsers.push(requestToProcess); // Add the full user object
             localStorage.setItem('approvedUsers', JSON.stringify(approvedUsers));
         }
         

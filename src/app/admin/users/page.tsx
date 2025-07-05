@@ -13,8 +13,47 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { useState, useEffect } from 'react';
+
+// This is a standardized user type for display purposes
+type DisplayUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  company: string;
+  dateJoined: string;
+};
 
 export default function AdminUsersPage() {
+  const [users, setUsers] = useState<DisplayUser[]>([]);
+
+  useEffect(() => {
+    // This effect runs on the client, so localStorage is available.
+    const storedApprovedUsers: any[] = JSON.parse(localStorage.getItem('approvedUsers') || '[]');
+    const allUsersMap = new Map<string, DisplayUser>();
+
+    // Add mock users first as a base
+    mockUsers.forEach(user => {
+      allUsersMap.set(user.email, user);
+    });
+
+    // Add/overwrite with users from localStorage, mapping fields to ensure consistency
+    storedApprovedUsers.forEach(approvedUser => {
+      allUsersMap.set(approvedUser.email, {
+        id: approvedUser.id,
+        name: approvedUser.contactName,
+        email: approvedUser.email,
+        role: approvedUser.role,
+        company: approvedUser.companyName,
+        dateJoined: approvedUser.date,
+      });
+    });
+
+    setUsers(Array.from(allUsersMap.values()));
+  }, []);
+
+
   return (
     <div>
       <h1 className="text-3xl font-bold mb-6">User Management</h1>
@@ -30,7 +69,7 @@ export default function AdminUsersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {mockUsers.map((user) => (
+            {users.map((user) => (
               <TableRow key={user.id}>
                 <TableCell>
                   <div className="flex items-center gap-3">
