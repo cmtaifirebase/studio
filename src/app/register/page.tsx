@@ -22,13 +22,14 @@ type RegistrationRequest = {
   registrationNumber: string;
   contactName: string;
   email: string;
+  password?: string;
   role: string;
   date: string;
   references: string;
 };
 
 export default function RegisterPage() {
-  const [role, setRole] = useState('buyer');
+  const [role, setRole] = useState('Buyer');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -51,18 +52,18 @@ export default function RegisterPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate sending the request to the admin panel via localStorage
     try {
       const existingRequests: RegistrationRequest[] = JSON.parse(localStorage.getItem('pendingRegistrations') || '[]');
       const newRequest: RegistrationRequest = {
-        id: `REG-${Date.now().toString().slice(-4)}`, // Simple unique ID
+        id: `REG-${Date.now().toString().slice(-4)}`,
         companyName,
         companyAddress,
         registrationNumber,
         contactName: name,
         email,
-        role: role === 'supplier' ? 'Supplier' : 'Buyer',
-        date: new Date().toISOString().split('T')[0], // Format: YYYY-MM-DD
+        password, // Pass the password along with the request
+        role: role,
+        date: new Date().toISOString().split('T')[0],
         references,
       };
 
@@ -129,13 +130,13 @@ export default function RegisterPage() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label>I want to register as a:</Label>
-              <RadioGroup defaultValue="buyer" onValueChange={setRole} className="flex gap-4 pt-2">
+              <RadioGroup defaultValue="Buyer" onValueChange={setRole} className="flex gap-4 pt-2">
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="buyer" id="buyer" />
+                  <RadioGroupItem value="Buyer" id="buyer" />
                   <Label htmlFor="buyer">Buyer</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="supplier" id="supplier" />
+                  <RadioGroupItem value="Supplier" id="supplier" />
                   <Label htmlFor="supplier">Supplier</Label>
                 </div>
               </RadioGroup>

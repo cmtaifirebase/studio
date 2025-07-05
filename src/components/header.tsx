@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Diamond, Search, PanelLeft, Globe, Heart, ShoppingCart, UserCircle, ChevronDown, UserPlus, LogIn, Share2, LogOut, LayoutDashboard } from 'lucide-react';
+import { Diamond, Search, PanelLeft, Globe, Heart, ShoppingCart, UserCircle, ChevronDown, UserPlus, LogIn, Share2, LogOut, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -54,7 +54,7 @@ const solutions = [
 
 
 export default function Header() {
-  const { cartItems, toggleChat, user, isLoadingAuth, logout, likedItems } = useAppContext();
+  const { cartItems, toggleChat, user, isLoadingAuth, logout, likedItems, role } = useAppContext();
   const { language, setLanguage, t, supportedLanguages } = useLanguage();
   const { currency, setCurrency, formatPrice, supportedCurrencies } = useCurrency();
   const { toast } = useToast();
@@ -253,14 +253,32 @@ export default function Header() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                   <DropdownMenuLabel>{t('header.myAccount')}</DropdownMenuLabel>
-                   <DropdownMenuItem asChild>
-                    <Link href="/supplier/dashboard">
-                      <LayoutDashboard className="mr-2 h-4 w-4" />
-                      <span>{t('header.supplierPortal')}</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
+                   <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
+                   <DropdownMenuSeparator />
+                    {role === 'Supplier' && (
+                       <DropdownMenuItem asChild>
+                        <Link href="/supplier/dashboard">
+                          <LayoutDashboard className="mr-2 h-4 w-4" />
+                          <span>Supplier Portal</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                     {role === 'Buyer' && (
+                       <DropdownMenuItem asChild>
+                        <Link href="/?tab=my-orders">
+                          <LayoutDashboard className="mr-2 h-4 w-4" />
+                          <span>My Orders</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                     {role === 'Admin' && (
+                       <DropdownMenuItem asChild>
+                        <Link href="/admin/dashboard">
+                          <ShieldCheck className="mr-2 h-4 w-4" />
+                          <span>Admin Panel</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
                   <DropdownMenuItem onClick={logout}>
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>{t('header.logout')}</span>

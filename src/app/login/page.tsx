@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, type User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,12 @@ import { Terminal } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Skeleton } from '@/components/ui/skeleton';
 
+type ApprovedUser = {
+  email: string;
+  password?: string;
+  role: string;
+};
+
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,11 +30,16 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [showConfigWarning, setShowConfigWarning] = useState(false);
-  const { user, isLoadingAuth } = useAppContext();
+  const { user, isLoadingAuth, setRole } = useAppContext();
 
   useEffect(() => {
     if (!isLoadingAuth && user) {
-      router.push('/');
+       // A user is already logged in, redirect them.
+      if (user.email === 'admin@admin.com') {
+        router.push('/admin');
+      } else {
+        router.push('/');
+      }
     }
   }, [user, isLoadingAuth, router]);
 
@@ -37,58 +48,86 @@ export default function LoginPage() {
     setIsLoading(true);
     setShowConfigWarning(false);
 
-    // Super Admin Check (for prototype purposes)
+    // Super Admin Check
     if (email === 'admin@admin.com' && password === 'admin@admin.com') {
-      toast({
-        title: 'Admin Login Successful',
-        description: 'Redirecting to Admin Panel...',
-      });
+      setRole('Admin');
+      toast({ title: 'Admin Login Successful', description: 'Redirecting to Admin Panel...' });
       router.push('/admin/dashboard');
-      // No need to set loading to false, we are navigating away
       return;
     }
     
-    // Regular User/Supplier Login
+    // Regular User/Supplier Login Flow
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      // In a real app, you would fetch the user's role (Buyer/Supplier) here
-      // and redirect accordingly. For this prototype, we'll assume they are a Buyer.
-      toast({
-        title: 'Login Successful',
-        description: 'Welcome back!',
-      });
-      router.push('/');
+        const approvedUsers: ApprovedUser[] = JSON.parse(localStorage.getItem('approvedUsers') || '[]');
+        const approvedUser = approvedUsers.find(u => u.email === email);
+
+        if (!approvedUser) {
+            toast({ variant: 'destructive', title: 'Login Failed', description: 'Your account is not approved or does not exist.' });
+            setIsLoading(false);
+            return;
+        }
+
+        // If the password was stored during registration, check it.
+        // This is a simple check; in a real app, never store/compare plaintext passwords.
+        if (approvedUser.password && approvedUser.password !== password) {
+             toast({ variant: 'destructive', title: 'Login Failed', description: 'Incorrect email or password.' });
+             setIsLoading(false);
+             return;
+        }
+
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+            toast({ title: 'Login Successful', description: 'Welcome back!' });
+        } catch (error: any) {
+            if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+                // User is approved but doesn't exist in Firebase yet. Let's create them.
+                try {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                    toast({ title: 'Account Created & Logged In', description: 'Welcome to the marketplace!' });
+                } catch (createError: any) {
+                    toast({ variant: 'destructive', title: 'Account Creation Failed', description: createError.message });
+                    setIsLoading(false);
+                    return;
+                }
+            } else {
+                 throw error; // Re-throw other errors (e.g., wrong password after account exists)
+            }
+        }
+
+        // On successful login or creation, set role and redirect
+        setRole(approvedUser.role);
+        const redirectPath = approvedUser.role === 'Supplier' ? '/supplier' : '/';
+        router.push(redirectPath);
+
     } catch (error: any) {
       let description = 'An error occurred. Please try again.';
-      switch (error.code) {
+       switch (error.code) {
         case 'auth/invalid-email':
           description = 'Please enter a valid email address.';
           break;
-        case 'auth/user-not-found':
         case 'auth/wrong-password':
         case 'auth/invalid-credential':
           description = 'Incorrect email or password.';
           break;
         case 'auth/too-many-requests':
-          description = 'Access to this account has been temporarily disabled due to many failed login attempts. You can try again later.';
+          description = 'Access to this account has been temporarily disabled. Please try again later.';
           break;
         case 'auth/api-key-not-valid':
           setShowConfigWarning(true);
           description = 'The API key is invalid. Please check your Firebase configuration.';
           break;
         default:
-          description = error.message || 'An unexpected error occurred. Please check your Firebase configuration and try again.';
+          description = error.message || 'An unexpected error occurred.';
           break;
       }
       if (!showConfigWarning) {
-        toast({
-          variant: 'destructive',
-          title: 'Login Failed',
-          description: description,
-        });
+        toast({ variant: 'destructive', title: 'Login Failed', description });
       }
     } finally {
-      setIsLoading(false);
+      // Don't set isLoading to false on success because we are navigating away
+      if (router.pathname === '/login') {
+          setIsLoading(false);
+      }
     }
   };
 

@@ -24,20 +24,27 @@ type RegistrationRequest = {
   registrationNumber: string;
   contactName: string;
   email: string;
+  password?: string; // Password is included but optional to display
   role: string;
   date: string;
   references: string;
 };
 
+// Define the type for an approved user
+type ApprovedUser = {
+  email: string;
+  password?: string;
+  role: string;
+};
+
 export default function AdminRegistrationsPage() {
   const { toast } = useToast();
-  const [requests, setRequests] = useState<RegistrationRequest[]>(mockPendingRegistrations);
+  const [requests, setRequests] = useState<RegistrationRequest[]>([]);
 
   // Load requests from localStorage on component mount
   useEffect(() => {
     try {
       const storedRequests: RegistrationRequest[] = JSON.parse(localStorage.getItem('pendingRegistrations') || '[]');
-      // Combine mock data with stored data, ensuring no duplicates by ID
       const allRequests = [...mockPendingRegistrations];
       const mockIds = new Set(mockPendingRegistrations.map(r => r.id));
       for (const req of storedRequests) {
@@ -53,22 +60,39 @@ export default function AdminRegistrationsPage() {
   }, []);
 
   const updateLocalStorage = (updatedRequests: RegistrationRequest[]) => {
-      // Filter out the initial mock data before saving back to localStorage
       const mockIds = new Set(mockPendingRegistrations.map(r => r.id));
       const requestsToStore = updatedRequests.filter(req => !mockIds.has(req.id));
       localStorage.setItem('pendingRegistrations', JSON.stringify(requestsToStore));
   }
 
   const handleAction = (id: string, action: 'approve' | 'reject') => {
-    const updatedRequests = requests.filter(req => req.id !== id);
-    setRequests(updatedRequests);
-    updateLocalStorage(updatedRequests);
+    const requestToProcess = requests.find(req => req.id === id);
+    if (!requestToProcess) return;
 
     if (action === 'approve') {
-      toast({
-        title: 'User Approved',
-        description: 'The user has been approved and can now log in.',
-      });
+       try {
+        const approvedUsers: ApprovedUser[] = JSON.parse(localStorage.getItem('approvedUsers') || '[]');
+        const isAlreadyApproved = approvedUsers.some(user => user.email === requestToProcess.email);
+
+        if (!isAlreadyApproved) {
+            approvedUsers.push({
+                email: requestToProcess.email,
+                password: requestToProcess.password,
+                role: requestToProcess.role,
+            });
+            localStorage.setItem('approvedUsers', JSON.stringify(approvedUsers));
+        }
+        
+        toast({
+            title: 'User Approved',
+            description: `${requestToProcess.contactName} has been approved and can now log in.`,
+        });
+
+      } catch (error) {
+        console.error("Failed to update approved users:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not approve user.' });
+        return;
+      }
     } else {
       toast({
         variant: 'destructive',
@@ -76,6 +100,11 @@ export default function AdminRegistrationsPage() {
         description: 'The registration request has been rejected.',
       });
     }
+
+    // Remove from pending list for both approve and reject
+    const updatedRequests = requests.filter(req => req.id !== id);
+    setRequests(updatedRequests);
+    updateLocalStorage(updatedRequests);
   };
 
   return (
