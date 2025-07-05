@@ -16,6 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
 import { Skeleton } from '@/components/ui/skeleton';
+import { mockUsers } from '@/lib/adminData';
 
 // This type should match the structure of a full registration request
 type ApprovedUser = {
@@ -69,8 +70,27 @@ export default function LoginPage() {
     
     // Regular User/Supplier Login Flow
     try {
-        const approvedUsers: ApprovedUser[] = JSON.parse(localStorage.getItem('approvedUsers') || '[]');
-        const approvedUser = approvedUsers.find(u => u.email === email);
+        const approvedUsersFromStorage: ApprovedUser[] = JSON.parse(localStorage.getItem('approvedUsers') || '[]');
+        
+        // Combine mock users and local storage users for a comprehensive user list
+        const allApprovedUsers: ApprovedUser[] = [
+            ...mockUsers.map(u => ({
+                id: u.id,
+                companyName: u.company,
+                contactName: u.name,
+                email: u.email,
+                password: u.password,
+                role: u.role,
+                date: u.dateJoined,
+                companyAddress: '', // Mock data doesn't have these
+                registrationNumber: '',
+                references: ''
+            })),
+            ...approvedUsersFromStorage
+        ];
+
+        const approvedUser = allApprovedUsers.find(u => u.email === email);
+
 
         if (!approvedUser) {
             toast({ variant: 'destructive', title: 'Login Failed', description: 'Your account is not approved or does not exist.' });

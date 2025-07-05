@@ -17,11 +17,12 @@ export const salesData = [
 ];
 
 export const mockUsers = [
-  { id: 'USR-001', name: 'John Doe', email: 'john.d@example.com', role: 'Buyer', company: 'JD Jewelers', dateJoined: '2023-01-15' },
-  { id: 'USR-002', name: 'Jane Smith', email: 'jane.s@example.com', role: 'Buyer', company: 'Smith Fine Gems', dateJoined: '2023-02-20' },
-  { id: 'USR-003', name: 'Supplier One', email: 'contact@supplierone.com', role: 'Supplier', company: 'Global Diamond Source', dateJoined: '2023-03-10' },
-  { id: 'USR-004', name: 'Peter Jones', email: 'peter.j@example.com', role: 'Buyer', company: 'The Diamond Galleria', dateJoined: '2023-04-05' },
-  { id: 'USR-005', name: 'Supplier Two', email: 'sales@suppliertwo.net', role: 'Supplier', company: 'Prestige Gems Co.', dateJoined: '2023-05-21' },
+  { id: 'USR-001', name: 'John Doe', email: 'john.d@example.com', role: 'Buyer', company: 'JD Jewelers', dateJoined: '2023-01-15', password: 'password123' },
+  { id: 'USR-002', name: 'Jane Smith', email: 'jane.s@example.com', role: 'Buyer', company: 'Smith Fine Gems', dateJoined: '2023-02-20', password: 'password123' },
+  { id: 'USR-003', name: 'Supplier One', email: 'contact@supplierone.com', role: 'Supplier', company: 'Global Diamond Source', dateJoined: '2023-03-10', password: 'password123' },
+  { id: 'USR-004', name: 'Peter Jones', email: 'peter.j@example.com', role: 'Buyer', company: 'The Diamond Galleria', dateJoined: '2023-04-05', password: 'password123' },
+  { id: 'USR-005', name: 'Supplier Two', email: 'sales@suppliertwo.net', role: 'Supplier', company: 'Prestige Gems Co.', dateJoined: '2023-05-21', password: 'password123' },
+  { id: 'USR-006', name: 'Ganesh', email: 'ganesh@ganesh.com', role: 'Supplier', company: 'Ganesh Gems', dateJoined: '2024-01-01', password: 'ganesh@ganesh.com' },
 ];
 
 export const mockPendingRegistrations = [
