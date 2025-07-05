@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, type User } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, firebaseConfig } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -59,6 +59,13 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     setShowConfigWarning(false);
+
+    // Explicitly check for placeholder config to provide a clear error
+    if (firebaseConfig.apiKey === "AIzaSyCHwBpXvKOT0I7J3k8Xl6-fOD8WqwZ5Ga0") {
+      setShowConfigWarning(true);
+      setIsLoading(false);
+      return;
+    }
 
     // Super Admin Check
     if (email === 'admin@admin.com' && password === 'admin@admin.com') {

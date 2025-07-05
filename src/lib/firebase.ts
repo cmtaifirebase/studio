@@ -4,8 +4,7 @@ import { getAuth } from "firebase/auth";
 // TODO: Replace these placeholder values with your actual Firebase project configuration.
 // You can find these in your Firebase project settings under:
 // Project Settings > General > Your apps > SDK setup and configuration
-const firebaseConfig = {
-
+export const firebaseConfig = {
   apiKey: "AIzaSyCHwBpXvKOT0I7J3k8Xl6-fOD8WqwZ5Ga0",
   authDomain: "rare-diamonds-qnhd3.firebaseapp.com",
   projectId: "rare-diamonds-qnhd3",
